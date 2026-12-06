@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 2 Selesai — Inisialisasi Laravel 13 & Skema Inti OPD/Jabatan
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul domain `app/Modules/Organization/` (`Organization`, `Position`, serta enum `OrganizationType`, `EselonType`, `EchelonLevel`), migrasi `organizations` & `positions`, serta seeder (`OrganizationSeeder`, `PositionSeeder`) telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, serta Feature Tests di `tests/Feature/`.
+- **Fase:** Fase 3 Selesai — Modul Perizinan (Vertical Slice / Workflow Engine)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul domain `app/Modules/Organization/` (`Organization`, `Position`, serta enum) dan `app/Modules/Licensing/` (`Service`, `ServiceRequirement`, `Application`, `WorkflowStep`, `ApplicationLog`, serta enum `ApplicationStatus`, `ApplicationAction`), 7 migrasi tabel, serta seeder (`OrganizationSeeder`, `PositionSeeder`, `LicensingSeeder`) telah selesai dan teruji.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/` & `app/Modules/Licensing/`, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Mengembangkan modul domain berikutnya di `app/Modules/` (misalnya pemetaan Urusan Pemerintahan, Service/API-first untuk OPD & Jabatan, serta Event Log Audit Trail) dengan tetap mematuhi TDD dan tanpa menyentuh UI/Frontend sebelum disetujui.
+- **Prioritas Utama:** Mengembangkan Service/Workflow Engine API-first untuk memproses transisi status `Application` dan mencatat `ApplicationLog` secara otomatis (serta modul domain berikutnya di `app/Modules/`), tetap mematuhi TDD dan tanpa menyentuh UI/Frontend sebelum disetujui.
 
 ---
 
@@ -50,4 +50,22 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `php vendor/bin/pint` -> passed.
   - `php artisan test` -> 6 passed (31 assertions) pada SQLite `:memory:`.
   - `php artisan migrate:fresh --seed --no-interaction` pada `database/database.sqlite` -> `organizations=60; positions=33`.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 3: Modul Perizinan (Vertical Slice / Workflow Engine)
+- **Tujuan:** Membangun skema database generik untuk alur perizinan (`services`, `service_requirements`, `applications`, `workflow_steps`, `application_logs`), model/enum di `app/Modules/Licensing/`, `LicensingSeeder` (`is_assumption: true`), serta Feature Test (TDD).
+- **Perubahan:**
+  - `app/Modules/Licensing/Enums/{ApplicationStatus,ApplicationAction}.php`
+  - `app/Modules/Licensing/Models/{Service,ServiceRequirement,Application,WorkflowStep,ApplicationLog}.php`
+  - `database/migrations/2026_12_07_000003_create_services_table.php`
+  - `database/migrations/2026_12_07_000004_create_service_requirements_table.php`
+  - `database/migrations/2026_12_07_000005_create_applications_table.php`
+  - `database/migrations/2026_12_07_000006_create_workflow_steps_table.php`
+  - `database/migrations/2026_12_07_000007_create_application_logs_table.php`
+  - `database/seeders/LicensingSeeder.php` dan pembaruan `database/seeders/DatabaseSeeder.php`
+  - `tests/Feature/LicensingSchemaTest.php`
+- **Verifikasi:**
+  - `php vendor/bin/pint --test` -> passed.
+  - `php artisan test` -> 9 passed (55 assertions) pada SQLite `:memory:`.
+  - `php artisan migrate:fresh --seed --no-interaction` pada `database/database.sqlite` -> `organizations=60; positions=33; services=1; requirements=2; steps=3`.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
