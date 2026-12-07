@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 15 Selesai — Simulation Impact Evaluation (Laporan Hasil Simulasi)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, serta fitur unggah dan verifikasi berkas persyaratan telah selesai dan teruji.
+- **Fase:** Fase 16 Selesai — OPD Task Scoping (Pembatasan Tugas Sesuai Dinas)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, serta pembatasan tugas dashboard berdasarkan OPD aktif telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -229,5 +229,17 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `app/Modules/Licensing/Queries/DashboardMetricsQuery.php` menambahkan daftar overdue per OPD yang diurutkan menurut tingkat keterlambatan.
   - `resources/js/Pages/Reports/Simulation.vue` membuat dokumen laporan, tabel metrik, kesimpulan otomatis, tanggal cetak, tombol Print-to-PDF, dan gaya cetak hitam-putih; `resources/js/Layouts/MainLayout.vue` menambahkan menu petugas dan penanda chrome untuk disembunyikan saat mencetak.
 - **Verifikasi:** `php artisan test --filter=SimulationReportTest` -> 3 passed (55 assertions); `php artisan test` -> 66 passed (938 assertions); `npm run build` -> berhasil; `php vendor\bin\pint` -> passed; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 16: OPD Task Scoping
+- **Tujuan:** Membatasi daftar tugas petugas berdasarkan OPD jabatan user, melindungi endpoint pemrosesan, dan menyediakan tampilan semua tugas.
+- **Perubahan:**
+  - `database/seeders/UserSeeder.php` menautkan `petugas@egov.test` ke jabatan Kepala Dinas DPMPTSP dan menambahkan `pupr@egov.test` pada jabatan Kepala Dinas PUPR.
+  - `app/Modules/Licensing/Queries/ListApplicationsQuery.php` membatasi daftar default pada aplikasi aktif yang log langkah terkininya berada di OPD petugas; pilihan semua tugas tetap tersedia.
+  - `app/Http/Controllers/AdminApplicationController.php` menyertakan OPD ke UI dan menolak aksi pada aplikasi yang langkah aktifnya bukan OPD petugas (403).
+  - `resources/js/Pages/Admin/Applications/Index.vue` menampilkan OPD dan toggle “Tugas OPD Saya” / “Semua Tugas”; aksi lintas-OPD tidak ditampilkan.
+  - `tests/Feature/AdminApplicationActionTest.php`, `tests/Feature/CitizenValidationTest.php`, `tests/Feature/SlaTrackerTest.php`, dan `tests/TestCase.php` menguji scoping, akses aksi, serta menyesuaikan fixture dashboard.
+- **Verifikasi:** Test awal merah karena akun `pupr@egov.test` belum tersedia; setelah implementasi, `php artisan test` -> 69 passed (994 assertions); `npm run build` -> berhasil; `php vendor\bin\pint --test` -> passed.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.

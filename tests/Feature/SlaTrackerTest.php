@@ -154,7 +154,7 @@ class SlaTrackerTest extends TestCase
             ->post('/simulator/time-travel', ['days' => 2]);
         $response->assertRedirect();
 
-        $dashboard = $this->get('/admin/applications');
+        $dashboard = $this->get('/admin/applications?scope=all');
 
         $dashboard->assertStatus(200);
         $dashboard->assertInertia(fn (Assert $page) => $page

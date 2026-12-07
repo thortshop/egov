@@ -2,6 +2,7 @@
 
 namespace App\Modules\Licensing\Queries;
 
+use App\Modules\Licensing\Enums\ApplicationStatus;
 use App\Modules\Licensing\Models\Application;
 use App\Modules\Licensing\Models\ApplicationDocument;
 use App\Modules\Licensing\Models\ApplicationLog;
@@ -40,6 +41,7 @@ class ListApplicationsQuery
      *     remaining_seconds: ?int,
      *     service_name: string,
      *     organization_name: string,
+     *     active_step_organization_id: ?string,
      *     submitted_at: ?string,
      *     completed_at: ?string,
      *     workflow_steps: list<array{
@@ -66,26 +68,45 @@ class ListApplicationsQuery
      *     }>
      * }>
      */
-    public function applications(): array
+    public function applications(?string $organizationId = null, bool $includeAllTasks = false): array
     {
         $referenceTime = $this->clock->now();
 
-        return Application::query()
+        $applications = Application::query()
             ->with([
                 'service.organization',
                 'service.workflowSteps' => static fn ($query) => $query->orderBy('step_order'),
                 'service.workflowSteps.organization',
                 'documents.serviceRequirement',
-                'logs' => static fn ($query) => $query->orderBy('created_at'),
+                'logs' => static fn ($query) => $query->orderBy('created_at')->orderBy('id'),
                 'logs.workflowStep.organization',
                 'logs.actor',
             ])
             ->latest('created_at')
-            ->get()
+            ->get();
+
+        if (! $includeAllTasks) {
+            $applications = $applications->filter(function (Application $application) use ($organizationId): bool {
+                if (
+                    $organizationId === null
+                    || $application->completed_at !== null
+                    || ! in_array($application->status, [ApplicationStatus::SUBMITTED, ApplicationStatus::PROCESSING], true)
+                ) {
+                    return false;
+                }
+
+                $activeLog = $application->logs->last();
+
+                return $activeLog?->workflowStep?->organization_id === $organizationId;
+            });
+        }
+
+        return $applications
             ->map(function (Application $application) use ($referenceTime): array {
                 $sla = $this->slaCalculator->evaluate($application, $referenceTime);
                 $serviceOrganizationId = $application->service->organization_id;
                 $serviceOrganizationName = $application->service->organization->name;
+                $activeStep = $application->logs->last()?->workflowStep;
 
                 return [
                     'id' => $application->id,
@@ -100,6 +121,7 @@ class ListApplicationsQuery
                     'remaining_seconds' => $sla['remaining_seconds'],
                     'service_name' => $application->service->name,
                     'organization_name' => $serviceOrganizationName,
+                    'active_step_organization_id' => $activeStep?->organization_id,
                     'submitted_at' => $application->submitted_at?->format('Y-m-d H:i'),
                     'completed_at' => $application->completed_at?->format('Y-m-d H:i'),
                     'documents' => $application->documents
@@ -172,9 +194,14 @@ class ListApplicationsQuery
      *
      * @return list<array{id: string, title: string, echelon: string}>
      */
-    public function positions(): array
+    public function positions(?string $organizationId = null): array
     {
+        if ($organizationId === null) {
+            return [];
+        }
+
         return Position::query()
+            ->where('organization_id', $organizationId)
             ->orderBy('echelon')
             ->orderBy('title')
             ->get()

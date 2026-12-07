@@ -12,6 +12,14 @@ const props = defineProps({
         type: Array,
         required: true,
     },
+    opd: {
+        type: Object,
+        default: null,
+    },
+    scope: {
+        type: String,
+        default: 'my',
+    },
 });
 
 const defaultActorId = props.positions[0]?.id ?? '';
@@ -46,6 +54,17 @@ function submitDecision(applicationId, action) {
             onFinish: () => {
                 state.processing = false;
             },
+        }
+    );
+}
+
+function setTaskScope(scope) {
+    router.get(
+        '/admin/applications',
+        scope === 'all' ? { scope: 'all' } : {},
+        {
+            preserveScroll: true,
+            replace: true,
         }
     );
 }
@@ -105,6 +124,32 @@ function slaBadgeClass(app) {
 
                 <div class="rounded-lg bg-white px-3.5 py-2 text-xs font-medium text-slate-600 shadow-xs ring-1 ring-slate-200">
                     Total Permohonan: <span class="font-bold text-slate-900">{{ applications.length }}</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm font-semibold text-slate-800">
+                    Tugas untuk: <span class="text-indigo-800">{{ opd?.name || 'OPD tidak ditentukan' }}</span>
+                </p>
+                <div class="inline-flex self-start rounded-lg bg-slate-100 p-1 sm:self-auto" aria-label="Filter tugas">
+                    <button
+                        type="button"
+                        :aria-pressed="scope === 'my'"
+                        :class="scope === 'my' ? 'bg-white text-indigo-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+                        class="rounded-md px-3 py-1.5 text-xs font-semibold"
+                        @click="setTaskScope('my')"
+                    >
+                        Tugas OPD Saya
+                    </button>
+                    <button
+                        type="button"
+                        :aria-pressed="scope === 'all'"
+                        :class="scope === 'all' ? 'bg-white text-indigo-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'"
+                        class="rounded-md px-3 py-1.5 text-xs font-semibold"
+                        @click="setTaskScope('all')"
+                    >
+                        Semua Tugas
+                    </button>
                 </div>
             </div>
 
@@ -255,7 +300,10 @@ function slaBadgeClass(app) {
                                     </div>
                                 </td>
                                 <td class="px-4 py-4 min-w-[260px]">
-                                    <div v-if="app.raw_status === 'submitted' || app.raw_status === 'processing'" class="space-y-2.5">
+                                    <div
+                                        v-if="(app.raw_status === 'submitted' || app.raw_status === 'processing') && app.active_step_organization_id === opd?.id"
+                                        class="space-y-2.5"
+                                    >
                                         <select
                                             v-model="getState(app.id).actor_id"
                                             class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-indigo-600 focus:outline-none"
@@ -294,7 +342,7 @@ function slaBadgeClass(app) {
                                         </div>
                                     </div>
                                     <div v-else class="text-xs font-medium text-slate-500">
-                                        Keputusan final telah tercatat.
+                                        {{ app.raw_status === 'submitted' || app.raw_status === 'processing' ? 'Tugas ini berada di OPD lain.' : 'Keputusan final telah tercatat.' }}
                                     </div>
                                 </td>
                             </tr>

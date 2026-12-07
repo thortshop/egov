@@ -122,6 +122,11 @@ class CitizenValidationTest extends TestCase
         $dashboard->assertStatus(200);
         $dashboard->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Applications/Index')
+            ->has('applications', 0)
+        );
+
+        $allTasks = $this->get('/admin/applications?scope=all');
+        $allTasks->assertInertia(fn (Assert $page) => $page
             ->has('applications', 1)
             ->where('applications.0.nik', '3201010000000001')
             ->where('applications.0.applicant_name', 'Budi Santoso (Fiktif)')
