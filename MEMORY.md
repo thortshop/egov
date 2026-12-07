@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 13 Selesai — Citizen Dashboard (Lacak Status Izin)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga untuk lacak izin berdasarkan NIK akun, konfigurasi workflow/SLA, autentikasi Laravel, RBAC berbasis jabatan, dan Feature Tests telah selesai dan teruji.
+- **Fase:** Fase 14 Selesai — Document Upload & Verification
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, serta fitur unggah dan verifikasi berkas persyaratan telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -206,5 +206,17 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `resources/js/Pages/Citizen/Applications/Index.vue` menampilkan kartu permohonan dan modal timeline; `resources/js/Layouts/MainLayout.vue` menambahkan menu "Lacak Izin" untuk akun tanpa jabatan.
   - `tests/Feature/CitizenApplicationsTest.php` menguji isolasi permohonan, SLA/audit trail, akun tanpa NIK, dan autentikasi; `tests/Feature/AuthenticationAuthorizationTest.php` memverifikasi seeder memberi NIK yang benar.
 - **Verifikasi:** Test awal merah karena kolom/route belum tersedia. Setelah implementasi, `php artisan test` -> 57 passed (847 assertions); `npm run build` -> berhasil; `php vendor\bin\pint` dan `php vendor\bin\pint --test` -> passed; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 14: Document Upload & Verification
+- **Tujuan:** Menambahkan unggah dokumen persyaratan opsional pada pengajuan warga serta pratinjau dan verifikasi dokumen oleh petugas.
+- **Perubahan:**
+  - Migrasi baru `database/migrations/2026_12_07_000013_create_application_documents_table.php`; model `app/Modules/Licensing/Models/ApplicationDocument.php` dan relasi berkas pada `Application` serta `ServiceRequirement`.
+  - `app/Modules/Licensing/Actions/SubmitApplicationAction.php` menyimpan unggahan ke disk `public`; `app/Http/Controllers/ApplicationController.php` memvalidasi berkas PDF/JPG/PNG hingga 2 MB dan membatasi ID persyaratan pada layanan terpilih.
+  - Action `VerifyApplicationDocumentAction`, `AdminDocumentController`, enum `ApplicationAction`, serta route petugas `POST /admin/documents/{document}/verify` mencatat verifikasi pada audit trail.
+  - `ListApplicationsQuery` menyajikan berkas untuk pratinjau; `resources/js/Pages/Applications/Create.vue` menambahkan input unggah; `resources/js/Pages/Admin/Applications/Index.vue` menambahkan modal pratinjau dan verifikasi.
+  - `tests/Feature/ApplicationDocumentTest.php` meliputi penyimpanan file, validasi tipe/ukuran, otorisasi, pratinjau gambar, serta audit verifikasi. `php artisan storage:link` berhasil membuat link `public/storage`.
+- **Verifikasi:** Test awal merah sebelum implementasi; setelah perubahan `php artisan test` -> 63 passed (878 assertions); `npm run build` -> berhasil; `./vendor/bin/pint` dan `./vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.

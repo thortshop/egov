@@ -10,4 +10,5 @@ enum ApplicationAction: string
     case APPROVE = 'approve';
     case REJECT = 'reject';
     case REVISION = 'revision';
+    case DOCUMENT_VERIFIED = 'document_verified';
 }

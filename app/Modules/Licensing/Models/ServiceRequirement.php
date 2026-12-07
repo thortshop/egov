@@ -5,6 +5,7 @@ namespace App\Modules\Licensing\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Syarat dokumen yang diperlukan pada suatu layanan perizinan.
@@ -45,5 +46,15 @@ class ServiceRequirement extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class, 'service_id');
+    }
+
+    /**
+     * Berkas permohonan yang diunggah untuk memenuhi syarat ini.
+     *
+     * @return HasMany<ApplicationDocument, $this>
+     */
+    public function applicationDocuments(): HasMany
+    {
+        return $this->hasMany(ApplicationDocument::class, 'service_requirement_id');
     }
 }

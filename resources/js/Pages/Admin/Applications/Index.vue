@@ -1,6 +1,6 @@
 <script setup>
 import { Head, router } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import MainLayout from '../../../Layouts/MainLayout.vue';
 
 const props = defineProps({
@@ -16,6 +16,7 @@ const props = defineProps({
 
 const defaultActorId = props.positions[0]?.id ?? '';
 const formState = reactive({});
+const selectedDocument = ref(null);
 
 function getState(applicationId) {
     if (!formState[applicationId]) {
@@ -47,6 +48,15 @@ function submitDecision(applicationId, action) {
             },
         }
     );
+}
+
+function verifyDocument(documentId) {
+    router.post(`/admin/documents/${documentId}/verify`, {}, {
+        preserveScroll: true,
+        onSuccess: () => {
+            selectedDocument.value = null;
+        },
+    });
 }
 
 function statusBadgeClass(status) {
@@ -190,6 +200,25 @@ function slaBadgeClass(app) {
 
                                     <div>
                                         <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                            Berkas Persyaratan
+                                        </div>
+                                        <div v-if="app.documents.length" class="space-y-1.5">
+                                            <button
+                                                v-for="document in app.documents"
+                                                :key="document.id"
+                                                type="button"
+                                                class="block rounded-md bg-indigo-50 px-2.5 py-1.5 text-left text-xs font-semibold text-indigo-800 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                                                @click="selectedDocument = document"
+                                            >
+                                                Lihat Berkas · {{ document.requirement_name }}
+                                                <span v-if="document.is_verified" class="ml-1 text-emerald-700">Terverifikasi</span>
+                                            </button>
+                                        </div>
+                                        <p v-else class="text-xs text-slate-500">Belum ada berkas yang diunggah.</p>
+                                    </div>
+
+                                    <div>
+                                        <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                                             Riwayat Audit Trail
                                         </div>
                                         <ol class="space-y-2">
@@ -278,6 +307,64 @@ function slaBadgeClass(app) {
                     </table>
                 </div>
             </div>
+        </div>
+
+        <div
+            v-if="selectedDocument"
+            class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/60 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="document-preview-title"
+            @click.self="selectedDocument = null"
+        >
+            <section class="w-full max-w-3xl space-y-4 rounded-2xl bg-white p-5 shadow-xl">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <h2 id="document-preview-title" class="text-lg font-semibold text-slate-900">
+                            {{ selectedDocument.requirement_name }}
+                        </h2>
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ selectedDocument.is_verified ? 'Berkas terverifikasi' : 'Menunggu verifikasi petugas' }}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        @click="selectedDocument = null"
+                    >
+                        Tutup
+                    </button>
+                </div>
+
+                <img
+                    v-if="selectedDocument.is_image"
+                    :src="selectedDocument.file_url"
+                    :alt="`Pratinjau ${selectedDocument.requirement_name}`"
+                    class="max-h-[65vh] w-full rounded-lg border border-slate-200 object-contain"
+                >
+                <a
+                    :href="selectedDocument.file_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-800 underline hover:bg-slate-200"
+                >
+                    Buka / Unduh Berkas
+                </a>
+
+                <div class="flex justify-end border-t border-slate-200 pt-3">
+                    <button
+                        v-if="!selectedDocument.is_verified"
+                        type="button"
+                        class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                        @click="verifyDocument(selectedDocument.id)"
+                    >
+                        Verifikasi Berkas
+                    </button>
+                    <span v-else class="text-sm font-semibold text-emerald-700">
+                        Berkas sudah diverifikasi
+                    </span>
+                </div>
+            </section>
         </div>
     </MainLayout>
 </template>

@@ -3,12 +3,14 @@
 namespace App\Modules\Licensing\Queries;
 
 use App\Modules\Licensing\Models\Application;
+use App\Modules\Licensing\Models\ApplicationDocument;
 use App\Modules\Licensing\Models\ApplicationLog;
 use App\Modules\Licensing\Models\WorkflowStep;
 use App\Modules\Licensing\Services\SimulatorClock;
 use App\Modules\Licensing\Services\SlaCalculatorService;
 use App\Modules\Licensing\Support\WorkflowStepPresenter;
 use App\Modules\Organization\Models\Position;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Mengambil daftar permohonan masuk beserta evaluasi SLA, pengurutan urgensi,
@@ -73,6 +75,7 @@ class ListApplicationsQuery
                 'service.organization',
                 'service.workflowSteps' => static fn ($query) => $query->orderBy('step_order'),
                 'service.workflowSteps.organization',
+                'documents.serviceRequirement',
                 'logs' => static fn ($query) => $query->orderBy('created_at'),
                 'logs.workflowStep.organization',
                 'logs.actor',
@@ -99,6 +102,20 @@ class ListApplicationsQuery
                     'organization_name' => $serviceOrganizationName,
                     'submitted_at' => $application->submitted_at?->format('Y-m-d H:i'),
                     'completed_at' => $application->completed_at?->format('Y-m-d H:i'),
+                    'documents' => $application->documents
+                        ->map(static fn (ApplicationDocument $document): array => [
+                            'id' => $document->id,
+                            'requirement_name' => $document->serviceRequirement->name,
+                            'file_url' => Storage::disk('public')->url($document->file_path),
+                            'is_image' => in_array(
+                                strtolower(pathinfo($document->file_path, PATHINFO_EXTENSION)),
+                                ['jpg', 'jpeg', 'png'],
+                                true,
+                            ),
+                            'is_verified' => $document->is_verified,
+                        ])
+                        ->values()
+                        ->all(),
                     'workflow_steps' => $application->service->workflowSteps
                         ->sortBy('step_order')
                         ->map(fn (WorkflowStep $step): array => $this->stepPresenter->present(

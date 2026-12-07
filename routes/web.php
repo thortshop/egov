@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminApplicationController;
+use App\Http\Controllers\AdminDocumentController;
 use App\Http\Controllers\AdminWorkflowController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AuthController;
@@ -64,6 +65,9 @@ Route::middleware(['auth', 'petugas'])->group(function () {
 
     Route::post('/admin/applications/{application}/action', [AdminApplicationController::class, 'action'])
         ->name('admin.applications.action');
+
+    Route::post('/admin/documents/{document}/verify', [AdminDocumentController::class, 'verify'])
+        ->name('admin.documents.verify');
 
     Route::get('/admin/workflows', [AdminWorkflowController::class, 'index'])
         ->name('admin.workflows.index');

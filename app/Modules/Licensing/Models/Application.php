@@ -77,4 +77,14 @@ class Application extends Model
     {
         return $this->hasMany(ApplicationLog::class, 'application_id');
     }
+
+    /**
+     * Berkas persyaratan yang diunggah untuk permohonan ini.
+     *
+     * @return HasMany<ApplicationDocument, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ApplicationDocument::class, 'application_id');
+    }
 }

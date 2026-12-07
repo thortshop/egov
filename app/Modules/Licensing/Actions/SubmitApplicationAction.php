@@ -5,12 +5,16 @@ namespace App\Modules\Licensing\Actions;
 use App\Modules\Licensing\Enums\ApplicationAction;
 use App\Modules\Licensing\Enums\ApplicationStatus;
 use App\Modules\Licensing\Models\Application;
+use App\Modules\Licensing\Models\ApplicationDocument;
 use App\Modules\Licensing\Models\ApplicationLog;
 use App\Modules\Licensing\Models\Service;
 use App\Modules\Organization\Models\Position;
 use App\Modules\Population\Models\Citizen;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 /**
  * Menangani pengajuan permohonan izin baru dari warga beserta pencatatan log audit awal.
@@ -18,11 +22,17 @@ use Illuminate\Validation\ValidationException;
 class SubmitApplicationAction
 {
     /**
-     * Simpan permohonan baru dengan status submitted dan buat ApplicationLog pertama.
+     * Simpan permohonan baru dengan status submitted, buat log awal, dan simpan berkas opsional.
+     *
+     * @param  array<string, UploadedFile>  $documents
      */
-    public function execute(string $serviceId, string $nik, string $applicantName): Application
-    {
-        return DB::transaction(function () use ($serviceId, $nik, $applicantName): Application {
+    public function execute(
+        string $serviceId,
+        string $nik,
+        string $applicantName,
+        array $documents = [],
+    ): Application {
+        return DB::transaction(function () use ($serviceId, $nik, $applicantName, $documents): Application {
             if (! Citizen::query()->where('nik', $nik)->exists()) {
                 throw ValidationException::withMessages([
                     'nik' => 'NIK tidak terdaftar di Disdukcapil',
@@ -52,6 +62,23 @@ class SubmitApplicationAction
                 'action' => ApplicationAction::APPROVE,
                 'notes' => 'Permohonan Diterima',
             ]);
+
+            foreach ($documents as $requirementId => $file) {
+                $path = Storage::disk('public')->putFile(
+                    "application-documents/{$application->id}",
+                    $file,
+                );
+
+                if ($path === false) {
+                    throw new RuntimeException('Berkas persyaratan gagal disimpan.');
+                }
+
+                ApplicationDocument::create([
+                    'application_id' => $application->id,
+                    'service_requirement_id' => $requirementId,
+                    'file_path' => $path,
+                ]);
+            }
 
             return $application;
         });

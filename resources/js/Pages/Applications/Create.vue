@@ -1,6 +1,6 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import MainLayout from '../../Layouts/MainLayout.vue';
 
 const props = defineProps({
@@ -14,18 +14,32 @@ const form = useForm({
     service_id: props.services[0]?.id ?? '',
     nik: '',
     applicant_name: '',
+    documents: {},
 });
 
 const selectedService = computed(() =>
     props.services.find((service) => service.id === form.service_id) ?? null
 );
 
+watch(() => form.service_id, () => {
+    form.documents = {};
+});
+
 function submitApplication() {
     form.post('/applications', {
         onSuccess: () => {
-            form.reset('nik', 'applicant_name');
+            form.reset('nik', 'applicant_name', 'documents');
         },
     });
+}
+
+function selectDocument(event, requirementId) {
+    const file = event.target.files?.[0];
+    if (file) {
+        form.documents[requirementId] = file;
+    } else {
+        delete form.documents[requirementId];
+    }
 }
 </script>
 
@@ -128,17 +142,36 @@ function submitApplication() {
                             Asumsi Simulasi
                         </span>
                     </div>
-                    <ul class="mt-2.5 space-y-1.5 text-xs text-slate-700">
+                    <ul class="mt-2.5 space-y-3 text-xs text-slate-700">
                         <li
                             v-for="req in selectedService.requirements"
-                            :key="req.id"
-                            class="flex items-center gap-2"
+                            :key="`${form.service_id}-${req.id}`"
+                            class="grid gap-2 border-t border-slate-200 pt-3 sm:grid-cols-[1fr_auto]"
                         >
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                            <span>{{ req.name }}</span>
-                            <span class="rounded bg-white px-1.5 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-200">
-                                {{ req.is_mandatory ? 'Wajib' : 'Opsional' }}
-                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                                <span>{{ req.name }}</span>
+                                <span class="rounded bg-white px-1.5 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-200">
+                                    {{ req.is_mandatory ? 'Wajib' : 'Opsional' }}
+                                </span>
+                            </div>
+                            <div>
+                                <input
+                                    :id="`document-${req.id}`"
+                                    type="file"
+                                    accept=".pdf,.jpg,.png,application/pdf,image/jpeg,image/png"
+                                    class="block w-full text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-emerald-50 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-800 hover:file:bg-emerald-100"
+                                    @change="selectDocument($event, req.id)"
+                                >
+                                <p class="mt-1 text-[11px] text-slate-500">PDF/JPG/PNG, maksimal 2 MB.</p>
+                                <p
+                                    v-if="form.errors[`documents.${req.id}`]"
+                                    class="mt-1 text-xs text-rose-600"
+                                    role="alert"
+                                >
+                                    {{ form.errors[`documents.${req.id}`] }}
+                                </p>
+                            </div>
                         </li>
                     </ul>
                 </div>
