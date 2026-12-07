@@ -4,7 +4,9 @@ namespace App\Modules\Licensing\Models;
 
 use App\Modules\Licensing\Enums\ApplicationStatus;
 use App\Modules\Population\Models\Citizen;
+use Database\Factories\ApplicationFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Application extends Model
 {
-    use HasUuids;
+    use HasFactory, HasUuids;
 
     protected $table = 'applications';
 
@@ -26,6 +28,11 @@ class Application extends Model
         'submitted_at',
         'completed_at',
     ];
+
+    protected static function newFactory(): ApplicationFactory
+    {
+        return ApplicationFactory::new();
+    }
 
     /**
      * Definisi konversi tipe atribut model.

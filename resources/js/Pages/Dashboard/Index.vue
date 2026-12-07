@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     BarElement,
     CategoryScale,
@@ -24,6 +24,14 @@ const props = defineProps({
 
 const page = usePage();
 const simulatorRole = computed(() => page.props.simulatorRole || 'warga');
+
+function generateDummyData() {
+    if (!window.confirm('Buat 50 data pengajuan simulasi?')) {
+        return;
+    }
+
+    router.post('/simulator/generate-data');
+}
 
 const chartData = computed(() => ({
     labels: props.metrics.applications_per_opd.map((item) => item.organization_name),
@@ -128,6 +136,14 @@ const statCards = computed(() => [
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <button
+                        v-if="simulatorRole === 'petugas'"
+                        type="button"
+                        class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+                        @click="generateDummyData"
+                    >
+                        Generate Dummy Data
+                    </button>
                     <Link
                         :href="simulatorRole === 'petugas' ? '/admin/applications' : '/applications/create'"
                         class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-500"

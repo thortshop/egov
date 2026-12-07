@@ -6,6 +6,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LicensingController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\SimulatorDataGeneratorController;
 use App\Http\Controllers\SimulatorRoleController;
 use App\Http\Controllers\SimulatorTimeTravelController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,9 @@ Route::post('/simulator/role', [SimulatorRoleController::class, 'update'])
 
 Route::post('/simulator/time-travel', [SimulatorTimeTravelController::class, 'update'])
     ->name('simulator.time-travel.update');
+
+Route::post('/simulator/generate-data', [SimulatorDataGeneratorController::class, 'store'])
+    ->name('simulator.generate-data');
 
 Route::get('/organizations', [OrganizationController::class, 'index'])
     ->name('organizations.index');

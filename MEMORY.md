@@ -6,7 +6,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 10 Selesai — Policy Simulator (Workflow & SLA Configurator)
+- **Fase:** Fase 11 Selesai — Simulation Data Generator
 - **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard, konfigurasi workflow/SLA, dan Feature Tests telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Menunggu penetapan fase berikutnya melalui Handshake; semua perubahan kebijakan workflow/SLA yang ada tetap data-driven dan memakai skema saat ini.
+- **Prioritas Utama:** Menunggu penetapan fase berikutnya melalui Handshake; generator pengajuan sintetis menambahkan data memakai skema saat ini tanpa migration.
 
 ---
 
@@ -170,5 +170,17 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `tests/Feature/AdminWorkflowConfigurationTest.php` meliputi akses role, CRUD, validasi, perlindungan langkah yang memiliki riwayat/merupakan langkah terakhir, penghitungan SLA dinamis untuk pengajuan baru, dan perpindahan mode.
   - Tidak ada perubahan skema database; `SlaCalculatorService` tetap menjumlahkan `sla_hours` dari `workflow_steps`.
 - **Verifikasi:** Test awal (Red) gagal karena route belum tersedia; regression test perpindahan mode juga gagal sebelum perbaikannya. Setelah implementasi, `php artisan test --filter=AdminWorkflowConfigurationTest` -> 10 passed (47 assertions); `php artisan test` -> 45 passed (466 assertions); `npm run build` -> berhasil; `./vendor/bin/pint` -> passed.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 11: Simulation Data Generator
+- **Tujuan:** Membuat 50 permohonan sintetis untuk Mode Petugas melalui factory, seeder, endpoint, dan UI Dashboard, disertai Feature Test TDD.
+- **Perubahan:**
+  - `database/factories/ApplicationFactory.php` memilih NIK dari warga yang telah di-seed, membuat nama dan tanggal historis dengan Faker, serta mencatat ApplicationLog yang cocok untuk status final.
+  - `database/seeders/HistoricalDataSeeder.php`, `app/Http/Controllers/SimulatorDataGeneratorController.php`, dan `routes/web.php` menyediakan generator 50 permohonan yang dibatasi ke Mode Petugas.
+  - `app/Modules/Licensing/Models/Application.php` mengaktifkan factory; `resources/js/Pages/Dashboard/Index.vue` menyediakan tombol konfirmasi Generate Dummy Data khusus Mode Petugas.
+  - `tests/Feature/SimulatorDataGeneratorTest.php` menguji jumlah data, NIK terdaftar, audit log/status, dan larangan akses Mode Warga.
+  - Tidak ada perubahan migration atau dependensi.
+- **Verifikasi:** Test awal merah karena endpoint belum ada; setelah implementasi `php artisan test --filter=SimulatorDataGeneratorTest` -> 2 passed (289 assertions); `php artisan test` -> 47 passed (754 assertions); `npm run build` -> berhasil; `php vendor/bin/pint` dan `php vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
