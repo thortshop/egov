@@ -2,6 +2,7 @@
 
 namespace App\Modules\Licensing\Models;
 
+use App\Modules\Organization\Models\Organization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +19,7 @@ class WorkflowStep extends Model
 
     protected $fillable = [
         'service_id',
+        'organization_id',
         'step_order',
         'name',
         'role_required',
@@ -49,6 +51,16 @@ class WorkflowStep extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class, 'service_id');
+    }
+
+    /**
+     * OPD penanggung jawab pada langkah alur kerja ini.
+     *
+     * @return BelongsTo<Organization, $this>
+     */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class, 'organization_id');
     }
 
     /**

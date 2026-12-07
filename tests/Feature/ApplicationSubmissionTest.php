@@ -30,8 +30,9 @@ class ApplicationSubmissionTest extends TestCase
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Applications/Create')
-            ->has('services', 1)
-            ->where('services.0.name', 'Izin Usaha Mikro')
+            ->has('services', 2)
+            ->where('services.0.name', 'Izin Mendirikan Bangunan (PBG)')
+            ->where('services.1.name', 'Izin Usaha Mikro')
         );
     }
 

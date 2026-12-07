@@ -98,10 +98,26 @@ defineProps({
                                         <li
                                             v-for="step in service.workflow_steps"
                                             :key="step.id"
-                                            class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                                            :class="[
+                                                'rounded-lg border px-3 py-2 text-xs',
+                                                step.is_cross_opd
+                                                    ? 'border-indigo-200 bg-indigo-50/70'
+                                                    : 'border-slate-200 bg-slate-50',
+                                            ]"
                                         >
-                                            <div class="font-medium text-slate-900">
-                                                {{ step.step_order }}. {{ step.name }}
+                                            <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                                <span class="font-medium text-slate-900">
+                                                    {{ step.step_order }}. {{ step.name }}
+                                                </span>
+                                                <span
+                                                    v-if="step.is_cross_opd"
+                                                    class="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800 ring-1 ring-indigo-300"
+                                                >
+                                                    Lintas OPD
+                                                </span>
+                                            </div>
+                                            <div class="mt-0.5 text-slate-600">
+                                                OPD: {{ step.organization_name }}
                                             </div>
                                             <div class="mt-0.5 text-slate-500">
                                                 Peran: {{ step.role_required }} · SLA: {{ step.sla_hours }} jam

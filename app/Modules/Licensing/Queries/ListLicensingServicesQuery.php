@@ -5,12 +5,17 @@ namespace App\Modules\Licensing\Queries;
 use App\Modules\Licensing\Models\Service;
 use App\Modules\Licensing\Models\ServiceRequirement;
 use App\Modules\Licensing\Models\WorkflowStep;
+use App\Modules\Licensing\Support\WorkflowStepPresenter;
 
 /**
  * Mengambil daftar layanan perizinan beserta syarat dokumen, workflow steps, dan keterlacakan regulasi.
  */
 class ListLicensingServicesQuery
 {
+    public function __construct(
+        private readonly WorkflowStepPresenter $stepPresenter,
+    ) {}
+
     /**
      * Ambil seluruh layanan perizinan beserta relasi terkait.
      *
@@ -36,6 +41,8 @@ class ListLicensingServicesQuery
      *         name: string,
      *         role_required: string,
      *         sla_hours: int,
+     *         organization_name: string,
+     *         is_cross_opd: bool,
      *         legal_basis: ?string,
      *         is_assumption: bool
      *     }>
@@ -48,10 +55,11 @@ class ListLicensingServicesQuery
                 'organization',
                 'requirements' => static fn ($query) => $query->orderBy('name'),
                 'workflowSteps' => static fn ($query) => $query->orderBy('step_order'),
+                'workflowSteps.organization',
             ])
             ->orderBy('name')
             ->get()
-            ->map(static fn (Service $service): array => [
+            ->map(fn (Service $service): array => [
                 'id' => $service->id,
                 'name' => $service->name,
                 'description' => $service->description,
@@ -71,15 +79,11 @@ class ListLicensingServicesQuery
                     ->values()
                     ->all(),
                 'workflow_steps' => $service->workflowSteps
-                    ->map(static fn (WorkflowStep $step): array => [
-                        'id' => $step->id,
-                        'step_order' => $step->step_order,
-                        'name' => $step->name,
-                        'role_required' => $step->role_required,
-                        'sla_hours' => $step->sla_hours,
-                        'legal_basis' => $step->legal_basis,
-                        'is_assumption' => $step->is_assumption,
-                    ])
+                    ->map(fn (WorkflowStep $step): array => $this->stepPresenter->present(
+                        $step,
+                        $service->organization_id,
+                        $service->organization->name
+                    ))
                     ->values()
                     ->all(),
             ])

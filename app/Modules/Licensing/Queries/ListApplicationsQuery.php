@@ -4,8 +4,10 @@ namespace App\Modules\Licensing\Queries;
 
 use App\Modules\Licensing\Models\Application;
 use App\Modules\Licensing\Models\ApplicationLog;
+use App\Modules\Licensing\Models\WorkflowStep;
 use App\Modules\Licensing\Services\SimulatorClock;
 use App\Modules\Licensing\Services\SlaCalculatorService;
+use App\Modules\Licensing\Support\WorkflowStepPresenter;
 use App\Modules\Organization\Models\Position;
 
 /**
@@ -17,6 +19,7 @@ class ListApplicationsQuery
     public function __construct(
         private readonly SlaCalculatorService $slaCalculator,
         private readonly SimulatorClock $clock,
+        private readonly WorkflowStepPresenter $stepPresenter,
     ) {}
 
     /**
@@ -36,9 +39,22 @@ class ListApplicationsQuery
      *     organization_name: string,
      *     submitted_at: ?string,
      *     completed_at: ?string,
+     *     workflow_steps: list<array{
+     *         id: string,
+     *         step_order: int,
+     *         name: string,
+     *         role_required: string,
+     *         sla_hours: int,
+     *         organization_name: string,
+     *         is_cross_opd: bool,
+     *         legal_basis: ?string,
+     *         is_assumption: bool
+     *     }>,
      *     logs: list<array{
      *         id: string,
      *         step_name: string,
+     *         organization_name: string,
+     *         is_cross_opd: bool,
      *         actor_title: string,
      *         actor_echelon: string,
      *         action: string,
@@ -54,15 +70,18 @@ class ListApplicationsQuery
         return Application::query()
             ->with([
                 'service.organization',
-                'service.workflowSteps',
+                'service.workflowSteps' => static fn ($query) => $query->orderBy('step_order'),
+                'service.workflowSteps.organization',
                 'logs' => static fn ($query) => $query->orderBy('created_at'),
-                'logs.workflowStep',
+                'logs.workflowStep.organization',
                 'logs.actor',
             ])
             ->latest('created_at')
             ->get()
             ->map(function (Application $application) use ($referenceTime): array {
                 $sla = $this->slaCalculator->evaluate($application, $referenceTime);
+                $serviceOrganizationId = $application->service->organization_id;
+                $serviceOrganizationName = $application->service->organization->name;
 
                 return [
                     'id' => $application->id,
@@ -75,19 +94,38 @@ class ListApplicationsQuery
                     'total_sla_hours' => $sla['total_sla_hours'],
                     'remaining_seconds' => $sla['remaining_seconds'],
                     'service_name' => $application->service->name,
-                    'organization_name' => $application->service->organization->name,
+                    'organization_name' => $serviceOrganizationName,
                     'submitted_at' => $application->submitted_at?->format('Y-m-d H:i'),
                     'completed_at' => $application->completed_at?->format('Y-m-d H:i'),
+                    'workflow_steps' => $application->service->workflowSteps
+                        ->sortBy('step_order')
+                        ->map(fn (WorkflowStep $step): array => $this->stepPresenter->present(
+                            $step,
+                            $serviceOrganizationId,
+                            $serviceOrganizationName
+                        ))
+                        ->values()
+                        ->all(),
                     'logs' => $application->logs
-                        ->map(static fn (ApplicationLog $log): array => [
-                            'id' => $log->id,
-                            'step_name' => $log->workflowStep->name,
-                            'actor_title' => $log->actor->title,
-                            'actor_echelon' => $log->actor->echelon->value,
-                            'action' => $log->action->value,
-                            'notes' => $log->notes,
-                            'created_at' => $log->created_at?->format('Y-m-d H:i'),
-                        ])
+                        ->map(function (ApplicationLog $log) use ($serviceOrganizationId, $serviceOrganizationName): array {
+                            $stepMeta = $this->stepPresenter->present(
+                                $log->workflowStep,
+                                $serviceOrganizationId,
+                                $serviceOrganizationName
+                            );
+
+                            return [
+                                'id' => $log->id,
+                                'step_name' => $stepMeta['name'],
+                                'organization_name' => $stepMeta['organization_name'],
+                                'is_cross_opd' => $stepMeta['is_cross_opd'],
+                                'actor_title' => $log->actor->title,
+                                'actor_echelon' => $log->actor->echelon->value,
+                                'action' => $log->action->value,
+                                'notes' => $log->notes,
+                                'created_at' => $log->created_at?->format('Y-m-d H:i'),
+                            ];
+                        })
                         ->values()
                         ->all(),
                 ];

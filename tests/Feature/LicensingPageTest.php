@@ -24,8 +24,17 @@ class LicensingPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Licensing/Index')
-            ->has('services', 1)
+            ->has('services', 2)
             ->has('services.0', fn (Assert $service) => $service
+                ->where('name', 'Izin Mendirikan Bangunan (PBG)')
+                ->where('is_active', true)
+                ->where('is_assumption', true)
+                ->where('organization_name', 'Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu')
+                ->hasAll(['id', 'description', 'legal_basis', 'source_document'])
+                ->has('requirements', 3)
+                ->has('workflow_steps', 5)
+            )
+            ->has('services.1', fn (Assert $service) => $service
                 ->where('name', 'Izin Usaha Mikro')
                 ->where('is_active', true)
                 ->where('is_assumption', true)

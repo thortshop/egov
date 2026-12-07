@@ -106,7 +106,7 @@ function slaBadgeClass(app) {
                                 <th class="px-4 py-3.5">Pemohon &amp; Layanan</th>
                                 <th class="px-4 py-3.5">Status</th>
                                 <th class="px-4 py-3.5">SLA Tracker</th>
-                                <th class="px-4 py-3.5">Riwayat Audit Trail (ApplicationLog)</th>
+                                <th class="px-4 py-3.5">Alur Langkah &amp; Audit Trail</th>
                                 <th class="px-4 py-3.5">Aksi Petugas</th>
                             </tr>
                         </thead>
@@ -153,27 +153,76 @@ function slaBadgeClass(app) {
                                         Total SLA: {{ app.total_sla_hours }} Jam
                                     </div>
                                 </td>
-                                <td class="px-4 py-4">
-                                    <ol class="space-y-2">
-                                        <li
-                                            v-for="log in app.logs"
-                                            :key="log.id"
-                                            class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
-                                        >
-                                            <div class="flex items-center justify-between gap-2">
-                                                <span class="font-semibold text-slate-800">{{ log.step_name }}</span>
-                                                <span class="rounded bg-white px-1.5 py-0.5 text-[11px] font-medium uppercase text-slate-700 ring-1 ring-slate-200">
-                                                    {{ log.action }}
-                                                </span>
-                                            </div>
-                                            <div class="mt-0.5 text-slate-600">
-                                                Aktor: {{ log.actor_title }} ({{ log.actor_echelon }})
-                                            </div>
-                                            <div v-if="log.notes" class="mt-0.5 text-slate-700">
-                                                "{{ log.notes }}"
-                                            </div>
-                                        </li>
-                                    </ol>
+                                <td class="px-4 py-4 space-y-3">
+                                    <div>
+                                        <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                            Tahapan SOP Lintas-OPD
+                                        </div>
+                                        <ol class="space-y-1.5">
+                                            <li
+                                                v-for="step in app.workflow_steps"
+                                                :key="step.id"
+                                                :class="[
+                                                    'rounded-lg border px-2.5 py-1.5 text-xs',
+                                                    step.is_cross_opd
+                                                        ? 'border-indigo-200 bg-indigo-50/70'
+                                                        : 'border-slate-200 bg-white',
+                                                ]"
+                                            >
+                                                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                                    <span class="font-medium text-slate-900">
+                                                        {{ step.step_order }}. {{ step.name }}
+                                                    </span>
+                                                    <span
+                                                        v-if="step.is_cross_opd"
+                                                        class="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800 ring-1 ring-indigo-300"
+                                                    >
+                                                        Lintas OPD
+                                                    </span>
+                                                </div>
+                                                <div class="mt-0.5 text-[11px] text-slate-600">
+                                                    OPD: {{ step.organization_name }} · SLA: {{ step.sla_hours }} jam
+                                                </div>
+                                            </li>
+                                        </ol>
+                                    </div>
+
+                                    <div>
+                                        <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                            Riwayat Audit Trail
+                                        </div>
+                                        <ol class="space-y-2">
+                                            <li
+                                                v-for="log in app.logs"
+                                                :key="log.id"
+                                                class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                                            >
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <span class="font-semibold text-slate-800">{{ log.step_name }}</span>
+                                                    <div class="flex items-center gap-1">
+                                                        <span
+                                                            v-if="log.is_cross_opd"
+                                                            class="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800 ring-1 ring-indigo-300"
+                                                        >
+                                                            Lintas OPD
+                                                        </span>
+                                                        <span class="rounded bg-white px-1.5 py-0.5 text-[11px] font-medium uppercase text-slate-700 ring-1 ring-slate-200">
+                                                            {{ log.action }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-0.5 text-[11px] text-slate-500">
+                                                    OPD Langkah: {{ log.organization_name }}
+                                                </div>
+                                                <div class="mt-0.5 text-slate-600">
+                                                    Aktor: {{ log.actor_title }} ({{ log.actor_echelon }})
+                                                </div>
+                                                <div v-if="log.notes" class="mt-0.5 text-slate-700">
+                                                    "{{ log.notes }}"
+                                                </div>
+                                            </li>
+                                        </ol>
+                                    </div>
                                 </td>
                                 <td class="px-4 py-4 min-w-[260px]">
                                     <div v-if="app.raw_status === 'submitted' || app.raw_status === 'processing'" class="space-y-2.5">

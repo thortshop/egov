@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 6 Selesai — SLA Tracker & Simulasi Waktu (Time Travel)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models, Enums, Queries, Actions, serta Services `SimulatorClock` & `SlaCalculatorService`), Controllers (`OrganizationController`, `LicensingController`, `ApplicationController`, `AdminApplicationController`, `SimulatorRoleController`, `SimulatorTimeTravelController`), middleware `HandleInertiaRequests` (`simulatorRole`, `simulationDate`, `flash`), serta UI Inertia + Vue 3 (`MainLayout.vue` dengan Role Switcher & Time Travel bar, `Home.vue`, `Organizations/Index.vue`, `Licensing/Index.vue`, `Applications/Create.vue`, `Admin/Applications/Index.vue` dengan SLA Tracker & pengurutan urgensi) telah selesai dan teruji.
+- **Fase:** Fase 7 Selesai — Alur Perizinan Lintas-OPD (Cross-OPD Workflow)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models termasuk `WorkflowStep::organization()`, Enums, Queries, Actions, Services `SimulatorClock` & `SlaCalculatorService`, serta `WorkflowStepPresenter`), migrasi `add_organization_id_to_workflow_steps_table`, seeder layanan PBG lintas-OPD (DPMPTSP, Dinas PUTR, Dinas Lingkungan Hidup), serta UI Inertia + Vue 3 (menampilkan OPD penanggung jawab tiap langkah dan badge `Lintas OPD`) telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/` & `app/Modules/Licensing/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Mengembangkan pemrosesan bertahap multi-step workflow (per step SLA tracking untuk identifikasi bottleneck spesifik tiap tahap), modul Urusan Pemerintahan, dan/atau panel admin Filament sesuai TDD dan persetujuan Handshake berikutnya.
+- **Prioritas Utama:** Mengembangkan pemrosesan bertahap per langkah workflow (handover lintas-OPD bertahap sesuai urutan langkah), modul Urusan Pemerintahan, dan/atau panel admin Filament sesuai TDD dan persetujuan Handshake berikutnya.
 
 ---
 
@@ -115,4 +115,21 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `npm run build` -> Vite production build berhasil (`3.58s`).
   - `php vendor/bin/pint --test` -> passed.
   - `php artisan test` -> 26 passed (215 assertions) pada SQLite `:memory:`.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 7: Alur Perizinan Lintas-OPD (Cross-OPD Workflow)
+- **Tujuan:** Menambahkan layanan lintas-OPD *"Izin Mendirikan Bangunan (PBG)"* (DPMPTSP, Dinas PUTR, Dinas Lingkungan Hidup), migrasi baru `organization_id` pada `workflow_steps` (Opsi A), relasi model, penampil nama OPD & badge `Lintas OPD` di dashboard petugas/katalog layanan, serta Feature Test TDD.
+- **Perubahan:**
+  - `database/migrations/2026_12_07_000008_add_organization_id_to_workflow_steps_table.php`
+  - `app/Modules/Licensing/Models/WorkflowStep.php` (relasi `organization()`)
+  - `app/Modules/Licensing/Support/WorkflowStepPresenter.php`
+  - `app/Modules/Licensing/Queries/{ListApplicationsQuery,ListLicensingServicesQuery}.php`
+  - `database/seeders/LicensingSeeder.php` (2 layanan, 5 syarat, 8 *workflow steps*)
+  - `resources/js/Pages/{Admin/Applications/Index,Licensing/Index}.vue` (OPD per langkah & badge `Lintas OPD`)
+  - `tests/Feature/CrossOpdWorkflowTest.php` dan pembaruan ekspektasi jumlah pada `{LicensingSchemaTest,LicensingPageTest,ApplicationSubmissionTest}.php`
+- **Verifikasi:**
+  - `npm run build` -> Vite production build berhasil (`3.74s`).
+  - `php vendor/bin/pint --test` -> passed.
+  - `php artisan test` -> 28 passed (279 assertions) pada SQLite `:memory:`.
+  - `php artisan migrate:fresh --seed --no-interaction` pada `database/database.sqlite` -> `services=2; requirements=5; steps=8`.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.

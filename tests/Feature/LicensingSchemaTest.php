@@ -69,9 +69,9 @@ class LicensingSchemaTest extends TestCase
             LicensingSeeder::class,
         ]);
 
-        $this->assertDatabaseCount('services', 1);
-        $this->assertDatabaseCount('service_requirements', 2);
-        $this->assertDatabaseCount('workflow_steps', 3);
+        $this->assertDatabaseCount('services', 2);
+        $this->assertDatabaseCount('service_requirements', 5);
+        $this->assertDatabaseCount('workflow_steps', 8);
     }
 
     public function test_application_and_application_log_relationships_work(): void
