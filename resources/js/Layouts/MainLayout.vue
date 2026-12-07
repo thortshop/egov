@@ -11,9 +11,10 @@ const flashError = computed(() => page.props.flash?.error);
 
 const navItems = computed(() => {
     const items = [
-        { label: 'Home', href: '/', match: (url) => url === '/' },
+        { label: 'Dashboard', href: '/', match: (url) => url === '/' || url.startsWith('/dashboard') },
         { label: 'OPD', href: '/organizations', match: (url) => url.startsWith('/organizations') },
         { label: 'Layanan', href: '/licensing', match: (url) => url.startsWith('/licensing') },
+        { label: 'Tentang', href: '/about', match: (url) => url.startsWith('/about') },
     ];
 
     if (simulatorRole.value === 'petugas') {

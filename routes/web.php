@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminApplicationController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LicensingController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\SimulatorRoleController;
@@ -9,9 +10,15 @@ use App\Http\Controllers\SimulatorTimeTravelController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Home');
-})->name('home');
+Route::get('/', [DashboardController::class, 'index'])
+    ->name('home');
+
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+
+Route::get('/about', function () {
+    return Inertia::render('About');
+})->name('about');
 
 Route::post('/simulator/role', [SimulatorRoleController::class, 'update'])
     ->name('simulator.role.update');

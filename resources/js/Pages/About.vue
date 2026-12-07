@@ -4,7 +4,7 @@ import MainLayout from '../Layouts/MainLayout.vue';
 </script>
 
 <template>
-    <Head title="Beranda" />
+    <Head title="Tentang Simulator" />
 
     <MainLayout>
         <section class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
@@ -16,9 +16,9 @@ import MainLayout from '../Layouts/MainLayout.vue';
                     Simulator Tata Kelola Pemerintahan Kabupaten
                 </h1>
                 <p class="mt-3 text-base leading-relaxed text-slate-600">
-                    Lingkungan simulasi terstruktur untuk memetakan Organisasi Perangkat Daerah (OPD),
-                    jabatan struktural eselon, serta alur layanan perizinan berbasis bukti regulasi
-                    dan jejak audit.
+                    Lingkungan simulasi terstruktur untuk akademisi dan birokrat dalam memetakan
+                    Organisasi Perangkat Daerah (OPD), jabatan struktural eselon, alur layanan
+                    perizinan lintas-OPD, serta evaluasi dampak SLA.
                 </p>
             </div>
 
@@ -50,12 +50,12 @@ import MainLayout from '../Layouts/MainLayout.vue';
                             Katalog Layanan &amp; SOP Perizinan
                         </h2>
                         <span class="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-                            Workflow Engine
+                            Lintas-OPD
                         </span>
                     </div>
                     <p class="mt-2 text-sm text-slate-600">
-                        Lihat daftar layanan perizinan, syarat dokumen, tahapan alur kerja beserta
-                        target SLA, serta status keterlacakan regulasi.
+                        Lihat daftar layanan perizinan, syarat dokumen, tahapan alur kerja lintas-OPD
+                        beserta target SLA, serta status keterlacakan regulasi.
                     </p>
                 </Link>
             </div>

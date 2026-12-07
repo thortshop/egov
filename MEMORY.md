@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 7 Selesai — Alur Perizinan Lintas-OPD (Cross-OPD Workflow)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models termasuk `WorkflowStep::organization()`, Enums, Queries, Actions, Services `SimulatorClock` & `SlaCalculatorService`, serta `WorkflowStepPresenter`), migrasi `add_organization_id_to_workflow_steps_table`, seeder layanan PBG lintas-OPD (DPMPTSP, Dinas PUTR, Dinas Lingkungan Hidup), serta UI Inertia + Vue 3 (menampilkan OPD penanggung jawab tiap langkah dan badge `Lintas OPD`) telah selesai dan teruji.
+- **Fase:** Fase 8 Selesai — Dashboard Observability (Visualisasi Data)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models, Enums, Queries termasuk `DashboardMetricsQuery`, Actions, Services `SimulatorClock` & `SlaCalculatorService`, serta `WorkflowStepPresenter`), Controllers termasuk `DashboardController`, UI Inertia + Vue 3 + `chart.js` / `vue-chartjs` (`Dashboard/Index.vue` di `/` & `/dashboard`, `About.vue` di `/about`, `MainLayout.vue`, dll.) telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/` & `app/Modules/Licensing/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -132,4 +132,18 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `php vendor/bin/pint --test` -> passed.
   - `php artisan test` -> 28 passed (279 assertions) pada SQLite `:memory:`.
   - `php artisan migrate:fresh --seed --no-interaction` pada `database/database.sqlite` -> `services=2; requirements=5; steps=8`.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 8: Dashboard Observability (Visualisasi Data)
+- **Tujuan:** Membangun halaman Dashboard Observability (`/dashboard` & `/`) beserta `DashboardMetricsQuery`, instalasi `chart.js` + `vue-chartjs`, kartu statistik, grafik batang permohonan per OPD, serta Feature Test TDD.
+- **Perubahan:**
+  - Instalasi `chart.js` dan `vue-chartjs` via npm (`package.json`, `package-lock.json`).
+  - `app/Modules/Licensing/Queries/DashboardMetricsQuery.php`
+  - `app/Http/Controllers/DashboardController.php` dan pembaruan `routes/web.php` (`/` & `/dashboard` ke Dashboard, `/about` ke `About.vue`).
+  - `resources/js/Pages/Dashboard/Index.vue`, `resources/js/Pages/About.vue` (menggantikan `Home.vue`), dan pembaruan navigasi di `resources/js/Layouts/MainLayout.vue`.
+  - `tests/Feature/DashboardTest.php`
+- **Verifikasi:**
+  - `npm run build` -> Vite production build berhasil (`5.00s`).
+  - `php vendor/bin/pint --test` -> passed.
+  - `php artisan test` -> 31 passed (355 assertions) pada SQLite `:memory:`.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
