@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 4 Selesai — UI Awal (Inertia.js + Vue 3 + Tailwind CSS v4)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul domain `app/Modules/Organization/` dan `app/Modules/Licensing/` (termasuk Query classes), `OrganizationController`, `LicensingController`, middleware `HandleInertiaRequests`, serta UI Inertia + Vue 3 (`MainLayout.vue`, `Home.vue`, `Organizations/Index.vue`, `Licensing/Index.vue`) telah selesai dan teruji.
+- **Fase:** Fase 5 Selesai — Interaksi Simulator (Pengajuan & Pemrosesan Izin)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models, Enums, Queries, serta Actions `SubmitApplicationAction` & `ProcessApplicationAction`), Controllers (`OrganizationController`, `LicensingController`, `ApplicationController`, `AdminApplicationController`, `SimulatorRoleController`), middleware `HandleInertiaRequests` (session `simulatorRole` & `flash`), serta UI Inertia + Vue 3 (`MainLayout.vue` dengan Role Switcher, `Home.vue`, `Organizations/Index.vue`, `Licensing/Index.vue`, `Applications/Create.vue`, `Admin/Applications/Index.vue`) telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/` & `app/Modules/Licensing/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Mengembangkan alur interaktif simulasi permohonan & pemrosesan workflow (`Application` + `ApplicationLog` API-first) maupun modul domain berikutnya (Urusan Pemerintahan / Filament Admin) sesuai TDD dan persetujuan Handshake berikutnya.
+- **Prioritas Utama:** Mengembangkan pemrosesan bertahap multi-step workflow (Verifikasi -> Survei Lapangan -> Penandatanganan), modul Urusan Pemerintahan, dan/atau panel admin Filament sesuai TDD dan persetujuan Handshake berikutnya.
 
 ---
 
@@ -50,21 +50,6 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `php vendor/bin/pint` -> passed.
   - `php artisan test` -> 6 passed (31 assertions) pada SQLite `:memory:`.
   - `php artisan migrate:fresh --seed --no-interaction` pada `database/database.sqlite` -> `organizations=60; positions=33`.
-- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
-
-### Sesi 2026-12-07 — Fase 4: Membangun UI Awal (Inertia.js + Vue 3 + Tailwind CSS)
-- **Tujuan:** Menginstal dan mengonfigurasi Inertia.js + Vue 3 + `@vitejs/plugin-vue` + Tailwind CSS v4, membuat `MainLayout.vue`, `OrganizationController` (`Organizations/Index.vue`), `LicensingController` (`Licensing/Index.vue`), dan Feature Test Inertia (`assertInertia`) sesuai TDD.
-- **Perubahan:**
-  - Instalasi `inertiajs/inertia-laravel` (`^3.8`) serta `@inertiajs/vue3` (`^3.11.0`), `vue` (`^3.5.47`), dan `@vitejs/plugin-vue` (`^6.1.1`).
-  - Konfigurasi `config/inertia.php`, `bootstrap/app.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `vite.config.js`, `resources/css/app.css`, `resources/views/app.blade.php`, dan `resources/js/app.js`.
-  - Query Modules: `app/Modules/Organization/Queries/ListOrganizationsQuery.php` dan `app/Modules/Licensing/Queries/ListLicensingServicesQuery.php`.
-  - Controllers & Routes: `app/Http/Controllers/{OrganizationController,LicensingController}.php` dan `routes/web.php`.
-  - UI Vue 3: `resources/js/Layouts/MainLayout.vue`, `resources/js/Pages/{Home,Organizations/Index,Licensing/Index}.vue`.
-  - Feature Tests: `tests/Feature/{OrganizationPageTest,LicensingPageTest}.php`.
-- **Verifikasi:**
-  - `npm run build` -> Vite production build berhasil (`3.80s`).
-  - `php vendor/bin/pint --test` -> passed.
-  - `php artisan test` -> 11 passed (104 assertions) pada SQLite `:memory:`.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
 
 ### Sesi 2026-12-07 — Fase 3: Modul Perizinan (Vertical Slice / Workflow Engine)
@@ -98,4 +83,20 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `npm run build` -> Vite production build berhasil (`3.80s`).
   - `php vendor/bin/pint --test` -> passed.
   - `php artisan test` -> 11 passed (104 assertions) pada SQLite `:memory:`.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 5: Interaksi Simulator (Pengajuan & Pemrosesan Izin)
+- **Tujuan:** Membangun simulasi interaktif pengajuan warga dan pemrosesan petugas OPD dengan Role Switcher dan pencatatan audit trail (`ApplicationLog`) secara TDD.
+- **Perubahan:**
+  - `app/Modules/Licensing/Actions/{SubmitApplicationAction,ProcessApplicationAction}.php`
+  - `app/Modules/Licensing/Queries/{ListApplicationsQuery,GetLicensingFormDataQuery}.php`
+  - `app/Http/Middleware/HandleInertiaRequests.php` (shared `simulatorRole` & `flash`)
+  - `app/Http/Controllers/{SimulatorRoleController,ApplicationController,AdminApplicationController}.php` dan `routes/web.php`
+  - `resources/js/Layouts/MainLayout.vue` (Role Switcher Mode Warga vs Mode Petugas)
+  - `resources/js/Pages/Applications/Create.vue` dan `resources/js/Pages/Admin/Applications/Index.vue`
+  - `tests/Feature/{ApplicationSubmissionTest,AdminApplicationActionTest}.php`
+- **Verifikasi:**
+  - `npm run build` -> Vite production build berhasil (`3.56s`).
+  - `php vendor/bin/pint --test` -> passed.
+  - `php artisan test` -> 19 passed (160 assertions) pada SQLite `:memory:`.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.

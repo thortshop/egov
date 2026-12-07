@@ -1,15 +1,44 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const page = usePage();
 const currentUrl = computed(() => page.url);
+const simulatorRole = computed(() => page.props.simulatorRole || 'warga');
+const flashSuccess = computed(() => page.props.flash?.success);
+const flashError = computed(() => page.props.flash?.error);
 
-const navItems = [
-    { label: 'Home', href: '/', match: (url) => url === '/' },
-    { label: 'OPD', href: '/organizations', match: (url) => url.startsWith('/organizations') },
-    { label: 'Layanan', href: '/licensing', match: (url) => url.startsWith('/licensing') },
-];
+const navItems = computed(() => {
+    const items = [
+        { label: 'Home', href: '/', match: (url) => url === '/' },
+        { label: 'OPD', href: '/organizations', match: (url) => url.startsWith('/organizations') },
+        { label: 'Layanan', href: '/licensing', match: (url) => url.startsWith('/licensing') },
+    ];
+
+    if (simulatorRole.value === 'petugas') {
+        items.push({
+            label: 'Proses Izin',
+            href: '/admin/applications',
+            match: (url) => url.startsWith('/admin/applications'),
+        });
+    } else {
+        items.push({
+            label: 'Ajukan Izin',
+            href: '/applications/create',
+            match: (url) => url.startsWith('/applications'),
+        });
+    }
+
+    return items;
+});
+
+function switchRole(role) {
+    if (simulatorRole.value === role) {
+        return;
+    }
+
+    router.post('/simulator/role', { role }, { preserveScroll: true });
+}
 </script>
 
 <template>
@@ -32,25 +61,70 @@ const navItems = [
                     </Link>
                 </div>
 
-                <nav class="flex items-center gap-1.5" aria-label="Navigasi Utama">
-                    <Link
-                        v-for="item in navItems"
-                        :key="item.href"
-                        :href="item.href"
-                        :class="[
-                            'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
-                            item.match(currentUrl)
-                                ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                        ]"
+                <div class="flex flex-wrap items-center gap-3">
+                    <nav class="flex items-center gap-1.5" aria-label="Navigasi Utama">
+                        <Link
+                            v-for="item in navItems"
+                            :key="item.href"
+                            :href="item.href"
+                            :class="[
+                                'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+                                item.match(currentUrl)
+                                    ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                            ]"
+                        >
+                            {{ item.label }}
+                        </Link>
+                    </nav>
+
+                    <div
+                        class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+                        role="group"
+                        aria-label="Role Switcher"
                     >
-                        {{ item.label }}
-                    </Link>
-                </nav>
+                        <button
+                            type="button"
+                            :class="[
+                                'rounded-md px-2.5 py-1.5 text-xs font-semibold transition',
+                                simulatorRole === 'warga'
+                                    ? 'bg-white text-emerald-800 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900',
+                            ]"
+                            @click="switchRole('warga')"
+                        >
+                            Mode Warga
+                        </button>
+                        <button
+                            type="button"
+                            :class="[
+                                'rounded-md px-2.5 py-1.5 text-xs font-semibold transition',
+                                simulatorRole === 'petugas'
+                                    ? 'bg-white text-indigo-800 shadow-xs'
+                                    : 'text-slate-600 hover:text-slate-900',
+                            ]"
+                            @click="switchRole('petugas')"
+                        >
+                            Mode Petugas
+                        </button>
+                    </div>
+                </div>
             </div>
         </header>
 
         <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+            <div
+                v-if="flashSuccess"
+                class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+            >
+                {{ flashSuccess }}
+            </div>
+            <div
+                v-if="flashError"
+                class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
+            >
+                {{ flashError }}
+            </div>
             <slot />
         </main>
 

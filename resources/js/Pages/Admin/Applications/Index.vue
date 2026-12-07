@@ -1,0 +1,203 @@
+<script setup>
+import { Head, router } from '@inertiajs/vue3';
+import { reactive } from 'vue';
+import MainLayout from '../../../Layouts/MainLayout.vue';
+
+const props = defineProps({
+    applications: {
+        type: Array,
+        required: true,
+    },
+    positions: {
+        type: Array,
+        required: true,
+    },
+});
+
+const defaultActorId = props.positions[0]?.id ?? '';
+const formState = reactive({});
+
+function getState(applicationId) {
+    if (!formState[applicationId]) {
+        formState[applicationId] = {
+            actor_id: defaultActorId,
+            notes: '',
+            processing: false,
+        };
+    }
+
+    return formState[applicationId];
+}
+
+function submitDecision(applicationId, action) {
+    const state = getState(applicationId);
+    state.processing = true;
+
+    router.post(
+        `/admin/applications/${applicationId}/action`,
+        {
+            action,
+            actor_id: state.actor_id,
+            notes: state.notes,
+        },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                state.processing = false;
+            },
+        }
+    );
+}
+
+function statusBadgeClass(status) {
+    const map = {
+        submitted: 'bg-sky-50 text-sky-800 ring-sky-200',
+        processing: 'bg-amber-50 text-amber-800 ring-amber-200',
+        approved: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
+        rejected: 'bg-rose-50 text-rose-800 ring-rose-200',
+        draft: 'bg-slate-100 text-slate-700 ring-slate-200',
+    };
+
+    return map[status] || 'bg-slate-100 text-slate-700 ring-slate-200';
+}
+</script>
+
+<template>
+    <Head title="Pemrosesan Izin (Mode Petugas)" />
+
+    <MainLayout>
+        <div class="space-y-6">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 ring-1 ring-indigo-200">
+                        Simulasi Sisi Petugas OPD
+                    </span>
+                    <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+                        Daftar Permohonan Perizinan Masuk
+                    </h1>
+                    <p class="mt-1 text-sm text-slate-600">
+                        Proses keputusan Approve atau Reject beserta aktor jabatan dan catatan ke dalam ApplicationLog.
+                    </p>
+                </div>
+
+                <div class="rounded-lg bg-white px-3.5 py-2 text-xs font-medium text-slate-600 shadow-xs ring-1 ring-slate-200">
+                    Total Permohonan: <span class="font-bold text-slate-900">{{ applications.length }}</span>
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                        <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                            <tr>
+                                <th class="px-4 py-3.5">Pemohon &amp; Layanan</th>
+                                <th class="px-4 py-3.5">Status</th>
+                                <th class="px-4 py-3.5">Riwayat Audit Trail (ApplicationLog)</th>
+                                <th class="px-4 py-3.5">Aksi Petugas</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white align-top">
+                            <tr
+                                v-for="app in applications"
+                                :key="app.id"
+                                class="hover:bg-slate-50/70"
+                            >
+                                <td class="px-4 py-4">
+                                    <div class="font-semibold text-slate-900">{{ app.applicant_name }}</div>
+                                    <div class="mt-0.5 text-xs font-medium text-slate-700">{{ app.service_name }}</div>
+                                    <div class="text-xs text-slate-500">{{ app.organization_name }}</div>
+                                    <div v-if="app.submitted_at" class="mt-1 text-[11px] text-slate-400">
+                                        Diajukan: {{ app.submitted_at }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4">
+                                    <span
+                                        :class="[
+                                            'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold uppercase ring-1',
+                                            statusBadgeClass(app.status),
+                                        ]"
+                                    >
+                                        {{ app.status }}
+                                    </span>
+                                    <div v-if="app.completed_at" class="mt-1.5 text-[11px] text-slate-500">
+                                        Selesai: {{ app.completed_at }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4">
+                                    <ol class="space-y-2">
+                                        <li
+                                            v-for="log in app.logs"
+                                            :key="log.id"
+                                            class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                                        >
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="font-semibold text-slate-800">{{ log.step_name }}</span>
+                                                <span class="rounded bg-white px-1.5 py-0.5 text-[11px] font-medium uppercase text-slate-700 ring-1 ring-slate-200">
+                                                    {{ log.action }}
+                                                </span>
+                                            </div>
+                                            <div class="mt-0.5 text-slate-600">
+                                                Aktor: {{ log.actor_title }} ({{ log.actor_echelon }})
+                                            </div>
+                                            <div v-if="log.notes" class="mt-0.5 text-slate-700">
+                                                "{{ log.notes }}"
+                                            </div>
+                                        </li>
+                                    </ol>
+                                </td>
+                                <td class="px-4 py-4 min-w-[260px]">
+                                    <div v-if="app.status === 'submitted' || app.status === 'processing'" class="space-y-2.5">
+                                        <select
+                                            v-model="getState(app.id).actor_id"
+                                            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-indigo-600 focus:outline-none"
+                                        >
+                                            <option
+                                                v-for="pos in positions"
+                                                :key="pos.id"
+                                                :value="pos.id"
+                                            >
+                                                {{ pos.title }} ({{ pos.echelon }})
+                                            </option>
+                                        </select>
+                                        <input
+                                            v-model="getState(app.id).notes"
+                                            type="text"
+                                            placeholder="Catatan verifikasi/keputusan..."
+                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none"
+                                        >
+                                        <div class="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                :disabled="getState(app.id).processing"
+                                                class="flex-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+                                                @click="submitDecision(app.id, 'approve')"
+                                            >
+                                                Approve
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="getState(app.id).processing"
+                                                class="flex-1 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:opacity-50"
+                                                @click="submitDecision(app.id, 'reject')"
+                                            >
+                                                Reject
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div v-else class="text-xs font-medium text-slate-500">
+                                        Keputusan final telah tercatat.
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr v-if="applications.length === 0">
+                                <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500">
+                                    Belum ada permohonan izin yang masuk. Beralihlah ke Mode Warga untuk mengajukan permohonan simulasi.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </MainLayout>
+</template>
