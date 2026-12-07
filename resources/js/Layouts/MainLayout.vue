@@ -29,6 +29,11 @@ const navItems = computed(() => {
             href: '/admin/workflows',
             match: (url) => url.startsWith('/admin/workflows'),
         });
+        items.push({
+            label: 'Laporan Simulasi',
+            href: '/reports/simulation',
+            match: (url) => url.startsWith('/reports/simulation'),
+        });
     } else if (user.value) {
         items.push({
             label: 'Ajukan Izin',
@@ -56,7 +61,7 @@ function logout() {
 
 <template>
     <div class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-        <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <header class="app-chrome sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
                 <div class="flex items-center gap-3">
                     <Link href="/" class="flex items-center gap-2.5">
@@ -180,7 +185,7 @@ function logout() {
             <slot />
         </main>
 
-        <footer class="border-t border-slate-200 bg-white">
+        <footer class="app-chrome border-t border-slate-200 bg-white">
             <div class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                 <span>EGOV — Simulator Pemerintahan Kabupaten untuk Akademisi &amp; Birokrat (Non-Produksi).</span>
                 <span>Seluruh data warga/pemohon bersifat fiktif (tanpa NIK asli).</span>

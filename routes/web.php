@@ -9,6 +9,7 @@ use App\Http\Controllers\CitizenApplicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LicensingController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\SimulationReportController;
 use App\Http\Controllers\SimulatorDataGeneratorController;
 use App\Http\Controllers\SimulatorTimeTravelController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'petugas'])->group(function () {
+    Route::get('/reports/simulation', [SimulationReportController::class, 'index'])
+        ->name('reports.simulation');
+
     Route::post('/simulator/time-travel', [SimulatorTimeTravelController::class, 'update'])
         ->name('simulator.time-travel.update');
 

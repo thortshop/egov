@@ -6,7 +6,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 14 Selesai — Document Upload & Verification
+- **Fase:** Fase 15 Selesai — Simulation Impact Evaluation (Laporan Hasil Simulasi)
 - **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, serta fitur unggah dan verifikasi berkas persyaratan telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
@@ -218,5 +218,16 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `ListApplicationsQuery` menyajikan berkas untuk pratinjau; `resources/js/Pages/Applications/Create.vue` menambahkan input unggah; `resources/js/Pages/Admin/Applications/Index.vue` menambahkan modal pratinjau dan verifikasi.
   - `tests/Feature/ApplicationDocumentTest.php` meliputi penyimpanan file, validasi tipe/ukuran, otorisasi, pratinjau gambar, serta audit verifikasi. `php artisan storage:link` berhasil membuat link `public/storage`.
 - **Verifikasi:** Test awal merah sebelum implementasi; setelah perubahan `php artisan test` -> 63 passed (878 assertions); `npm run build` -> berhasil; `./vendor/bin/pint` dan `./vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 15: Simulation Impact Evaluation
+- **Tujuan:** Membuat laporan hasil simulasi berisi metrik, SLA, keterlambatan per OPD, kesimpulan otomatis, dan fitur cetak PDF khusus petugas.
+- **Perubahan:**
+  - `tests/Feature/SimulationReportTest.php` menguji akses petugas, agregat permohonan, rata-rata penyelesaian, serta jumlah dan tingkat overdue per OPD; test awal merah dengan 404 sebelum route dibuat.
+  - `app/Http/Controllers/SimulationReportController.php` menyajikan halaman Inertia; `routes/web.php` menambahkan `GET /reports/simulation` dalam middleware `auth` dan `petugas`.
+  - `app/Modules/Licensing/Queries/DashboardMetricsQuery.php` menambahkan daftar overdue per OPD yang diurutkan menurut tingkat keterlambatan.
+  - `resources/js/Pages/Reports/Simulation.vue` membuat dokumen laporan, tabel metrik, kesimpulan otomatis, tanggal cetak, tombol Print-to-PDF, dan gaya cetak hitam-putih; `resources/js/Layouts/MainLayout.vue` menambahkan menu petugas dan penanda chrome untuk disembunyikan saat mencetak.
+- **Verifikasi:** `php artisan test --filter=SimulationReportTest` -> 3 passed (55 assertions); `php artisan test` -> 66 passed (938 assertions); `npm run build` -> berhasil; `php vendor\bin\pint` -> passed; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
