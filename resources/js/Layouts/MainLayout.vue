@@ -23,6 +23,11 @@ const navItems = computed(() => {
             href: '/admin/applications',
             match: (url) => url.startsWith('/admin/applications'),
         });
+        items.push({
+            label: 'Pengaturan Alur',
+            href: '/admin/workflows',
+            match: (url) => url.startsWith('/admin/workflows'),
+        });
     } else {
         items.push({
             label: 'Ajukan Izin',

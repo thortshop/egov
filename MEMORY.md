@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 9 Selesai — Modul Kependudukan & Validasi NIK
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard, dan Feature Tests telah selesai dan teruji.
+- **Fase:** Fase 10 Selesai — Policy Simulator (Workflow & SLA Configurator)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard, konfigurasi workflow/SLA, dan Feature Tests telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Mengembangkan pemrosesan bertahap per langkah workflow (handover lintas-OPD bertahap sesuai urutan langkah), modul Urusan Pemerintahan, dan/atau panel admin Filament sesuai TDD dan persetujuan Handshake berikutnya.
+- **Prioritas Utama:** Menunggu penetapan fase berikutnya melalui Handshake; semua perubahan kebijakan workflow/SLA yang ada tetap data-driven dan memakai skema saat ini.
 
 ---
 
@@ -157,5 +157,18 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - Pembaruan UI `resources/js/Pages/{Applications/Create.vue,Admin/Applications/Index.vue}`.
   - Feature test `tests/Feature/CitizenValidationTest.php`; fixture dan ekspektasi terkait diperbarui pada test aplikasi, dashboard, SLA, workflow, dan katalog layanan.
 - **Verifikasi:** `npm run build` -> berhasil; `php artisan test` -> 35 passed (419 assertions); `./vendor/bin/pint` dan `./vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 10: Policy Simulator (Workflow & SLA Configurator)
+- **Tujuan:** Menyediakan CRUD SLA dan langkah workflow bagi Mode Petugas serta membuktikan konfigurasi baru berpengaruh pada SLA permohonan yang masuk berikutnya.
+- **Perubahan:**
+  - Route dan controller `app/Http/Controllers/AdminWorkflowController.php` untuk daftar layanan, edit SLA, tambah langkah, dan hapus langkah.
+  - Action `app/Modules/Licensing/Actions/{CreateWorkflowStepAction,UpdateWorkflowStepSlaAction,DeleteWorkflowStepAction}.php`; aksi konfigurasi dicatat melalui logger aplikasi.
+  - Halaman `resources/js/Pages/Admin/Workflows/Index.vue` dan navigasi Mode Petugas di `resources/js/Layouts/MainLayout.vue`.
+  - `app/Http/Controllers/SimulatorRoleController.php` mengarahkan petugas yang beralih ke Mode Warga keluar dari halaman admin.
+  - `tests/Feature/AdminWorkflowConfigurationTest.php` meliputi akses role, CRUD, validasi, perlindungan langkah yang memiliki riwayat/merupakan langkah terakhir, penghitungan SLA dinamis untuk pengajuan baru, dan perpindahan mode.
+  - Tidak ada perubahan skema database; `SlaCalculatorService` tetap menjumlahkan `sla_hours` dari `workflow_steps`.
+- **Verifikasi:** Test awal (Red) gagal karena route belum tersedia; regression test perpindahan mode juga gagal sebelum perbaikannya. Setelah implementasi, `php artisan test --filter=AdminWorkflowConfigurationTest` -> 10 passed (47 assertions); `php artisan test` -> 45 passed (466 assertions); `npm run build` -> berhasil; `./vendor/bin/pint` -> passed.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.

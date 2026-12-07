@@ -18,7 +18,13 @@ class SimulatorRoleController extends Controller
 
         $request->session()->put('simulator_role', $validated['role']);
 
-        if ($validated['role'] === 'warga' && str_contains((string) url()->previous(), '/admin/applications')) {
+        if (
+            $validated['role'] === 'warga'
+            && (
+                str_contains((string) url()->previous(), '/admin/applications')
+                || str_contains((string) url()->previous(), '/admin/workflows')
+            )
+        ) {
             return redirect()->route('applications.create');
         }
 

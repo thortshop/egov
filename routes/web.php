@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminApplicationController;
+use App\Http\Controllers\AdminWorkflowController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LicensingController;
@@ -43,3 +44,15 @@ Route::get('/admin/applications', [AdminApplicationController::class, 'index'])
 
 Route::post('/admin/applications/{application}/action', [AdminApplicationController::class, 'action'])
     ->name('admin.applications.action');
+
+Route::get('/admin/workflows', [AdminWorkflowController::class, 'index'])
+    ->name('admin.workflows.index');
+
+Route::patch('/admin/workflows/{workflowStep}/sla', [AdminWorkflowController::class, 'updateSla'])
+    ->name('admin.workflows.sla.update');
+
+Route::post('/admin/workflows/{service}/steps', [AdminWorkflowController::class, 'storeStep'])
+    ->name('admin.workflows.steps.store');
+
+Route::delete('/admin/workflows/{workflowStep}', [AdminWorkflowController::class, 'destroy'])
+    ->name('admin.workflows.steps.destroy');
