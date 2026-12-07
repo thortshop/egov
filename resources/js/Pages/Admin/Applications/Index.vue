@@ -53,12 +53,25 @@ function statusBadgeClass(status) {
     const map = {
         submitted: 'bg-sky-50 text-sky-800 ring-sky-200',
         processing: 'bg-amber-50 text-amber-800 ring-amber-200',
+        overdue: 'bg-rose-100 text-rose-800 ring-rose-300',
         approved: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
         rejected: 'bg-rose-50 text-rose-800 ring-rose-200',
         draft: 'bg-slate-100 text-slate-700 ring-slate-200',
     };
 
     return map[status] || 'bg-slate-100 text-slate-700 ring-slate-200';
+}
+
+function slaBadgeClass(app) {
+    if (app.is_overdue) {
+        return 'bg-rose-100 text-rose-800 ring-rose-300';
+    }
+
+    if (app.sla_label === 'Selesai') {
+        return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
+    }
+
+    return 'bg-amber-50 text-amber-800 ring-amber-200';
 }
 </script>
 
@@ -92,6 +105,7 @@ function statusBadgeClass(status) {
                             <tr>
                                 <th class="px-4 py-3.5">Pemohon &amp; Layanan</th>
                                 <th class="px-4 py-3.5">Status</th>
+                                <th class="px-4 py-3.5">SLA Tracker</th>
                                 <th class="px-4 py-3.5">Riwayat Audit Trail (ApplicationLog)</th>
                                 <th class="px-4 py-3.5">Aksi Petugas</th>
                             </tr>
@@ -100,7 +114,7 @@ function statusBadgeClass(status) {
                             <tr
                                 v-for="app in applications"
                                 :key="app.id"
-                                class="hover:bg-slate-50/70"
+                                :class="app.is_overdue ? 'bg-rose-50/40 hover:bg-rose-50/70' : 'hover:bg-slate-50/70'"
                             >
                                 <td class="px-4 py-4">
                                     <div class="font-semibold text-slate-900">{{ app.applicant_name }}</div>
@@ -121,6 +135,22 @@ function statusBadgeClass(status) {
                                     </span>
                                     <div v-if="app.completed_at" class="mt-1.5 text-[11px] text-slate-500">
                                         Selesai: {{ app.completed_at }}
+                                    </div>
+                                </td>
+                                <td class="px-4 py-4">
+                                    <span
+                                        :class="[
+                                            'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold ring-1',
+                                            slaBadgeClass(app),
+                                        ]"
+                                    >
+                                        {{ app.sla_label }}
+                                    </span>
+                                    <div class="mt-1.5 text-[11px] text-slate-500">
+                                        Batas: {{ app.deadline_at }}
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">
+                                        Total SLA: {{ app.total_sla_hours }} Jam
                                     </div>
                                 </td>
                                 <td class="px-4 py-4">
@@ -146,7 +176,7 @@ function statusBadgeClass(status) {
                                     </ol>
                                 </td>
                                 <td class="px-4 py-4 min-w-[260px]">
-                                    <div v-if="app.status === 'submitted' || app.status === 'processing'" class="space-y-2.5">
+                                    <div v-if="app.raw_status === 'submitted' || app.raw_status === 'processing'" class="space-y-2.5">
                                         <select
                                             v-model="getState(app.id).actor_id"
                                             class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-indigo-600 focus:outline-none"
@@ -190,7 +220,7 @@ function statusBadgeClass(status) {
                                 </td>
                             </tr>
                             <tr v-if="applications.length === 0">
-                                <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500">
+                                <td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">
                                     Belum ada permohonan izin yang masuk. Beralihlah ke Mode Warga untuk mengajukan permohonan simulasi.
                                 </td>
                             </tr>

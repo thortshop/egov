@@ -5,6 +5,7 @@ import { computed } from 'vue';
 const page = usePage();
 const currentUrl = computed(() => page.url);
 const simulatorRole = computed(() => page.props.simulatorRole || 'warga');
+const simulationDate = computed(() => page.props.simulationDate);
 const flashSuccess = computed(() => page.props.flash?.success);
 const flashError = computed(() => page.props.flash?.error);
 
@@ -38,6 +39,10 @@ function switchRole(role) {
     }
 
     router.post('/simulator/role', { role }, { preserveScroll: true });
+}
+
+function advanceTime(payload) {
+    router.post('/simulator/time-travel', payload, { preserveScroll: true });
 }
 </script>
 
@@ -106,6 +111,51 @@ function switchRole(role) {
                             @click="switchRole('petugas')"
                         >
                             Mode Petugas
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                v-if="simulatorRole === 'petugas' && simulationDate"
+                class="border-t border-slate-100 bg-indigo-50/70"
+            >
+                <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6 lg:px-8">
+                    <div class="flex items-center gap-2 text-indigo-950">
+                        <span class="font-semibold">Waktu Simulasi:</span>
+                        <span class="rounded bg-white px-2 py-0.5 font-mono font-semibold text-indigo-900 ring-1 ring-indigo-200">
+                            {{ simulationDate.formatted }}
+                        </span>
+                        <span
+                            v-if="simulationDate.is_simulated"
+                            class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 ring-1 ring-amber-300"
+                        >
+                            TIME TRAVEL
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            class="rounded-md bg-white px-2.5 py-1 font-semibold text-indigo-800 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+                            @click="advanceTime({ hours: 1 })"
+                        >
+                            Maju 1 Jam
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-md bg-white px-2.5 py-1 font-semibold text-indigo-800 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+                            @click="advanceTime({ days: 1 })"
+                        >
+                            Maju 1 Hari
+                        </button>
+                        <button
+                            v-if="simulationDate.is_simulated"
+                            type="button"
+                            class="rounded-md bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100"
+                            @click="advanceTime({ reset: true })"
+                        >
+                            Reset Waktu
                         </button>
                     </div>
                 </div>

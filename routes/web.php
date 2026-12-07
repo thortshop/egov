@@ -5,6 +5,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\LicensingController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\SimulatorRoleController;
+use App\Http\Controllers\SimulatorTimeTravelController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -14,6 +15,9 @@ Route::get('/', function () {
 
 Route::post('/simulator/role', [SimulatorRoleController::class, 'update'])
     ->name('simulator.role.update');
+
+Route::post('/simulator/time-travel', [SimulatorTimeTravelController::class, 'update'])
+    ->name('simulator.time-travel.update');
 
 Route::get('/organizations', [OrganizationController::class, 'index'])
     ->name('organizations.index');

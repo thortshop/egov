@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 5 Selesai — Interaksi Simulator (Pengajuan & Pemrosesan Izin)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models, Enums, Queries, serta Actions `SubmitApplicationAction` & `ProcessApplicationAction`), Controllers (`OrganizationController`, `LicensingController`, `ApplicationController`, `AdminApplicationController`, `SimulatorRoleController`), middleware `HandleInertiaRequests` (session `simulatorRole` & `flash`), serta UI Inertia + Vue 3 (`MainLayout.vue` dengan Role Switcher, `Home.vue`, `Organizations/Index.vue`, `Licensing/Index.vue`, `Applications/Create.vue`, `Admin/Applications/Index.vue`) telah selesai dan teruji.
+- **Fase:** Fase 6 Selesai — SLA Tracker & Simulasi Waktu (Time Travel)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models, Enums, Queries, Actions, serta Services `SimulatorClock` & `SlaCalculatorService`), Controllers (`OrganizationController`, `LicensingController`, `ApplicationController`, `AdminApplicationController`, `SimulatorRoleController`, `SimulatorTimeTravelController`), middleware `HandleInertiaRequests` (`simulatorRole`, `simulationDate`, `flash`), serta UI Inertia + Vue 3 (`MainLayout.vue` dengan Role Switcher & Time Travel bar, `Home.vue`, `Organizations/Index.vue`, `Licensing/Index.vue`, `Applications/Create.vue`, `Admin/Applications/Index.vue` dengan SLA Tracker & pengurutan urgensi) telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/` & `app/Modules/Licensing/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Mengembangkan pemrosesan bertahap multi-step workflow (Verifikasi -> Survei Lapangan -> Penandatanganan), modul Urusan Pemerintahan, dan/atau panel admin Filament sesuai TDD dan persetujuan Handshake berikutnya.
+- **Prioritas Utama:** Mengembangkan pemrosesan bertahap multi-step workflow (per step SLA tracking untuk identifikasi bottleneck spesifik tiap tahap), modul Urusan Pemerintahan, dan/atau panel admin Filament sesuai TDD dan persetujuan Handshake berikutnya.
 
 ---
 
@@ -99,4 +99,20 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `npm run build` -> Vite production build berhasil (`3.56s`).
   - `php vendor/bin/pint --test` -> passed.
   - `php artisan test` -> 19 passed (160 assertions) pada SQLite `:memory:`.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 6: SLA Tracker & Simulasi Waktu (Time Travel)
+- **Tujuan:** Membangun simulasi waktu (`simulation_date` di session via `POST /simulator/time-travel`), perhitungan SLA (`submitted_at` + total `sla_hours`), status `overdue`, serta indikator & pengurutan urgensi di dashboard petugas secara TDD.
+- **Perubahan:**
+  - `app/Modules/Licensing/Services/{SimulatorClock,SlaCalculatorService}.php`
+  - `app/Modules/Licensing/Queries/ListApplicationsQuery.php` (evaluasi SLA dan pengurutan urgensi/overdue)
+  - `app/Http/Middleware/HandleInertiaRequests.php` (shared `simulationDate`)
+  - `app/Http/Controllers/SimulatorTimeTravelController.php` dan `routes/web.php`
+  - `resources/js/Layouts/MainLayout.vue` (kontrol *Time Travel*: Maju 1 Jam, Maju 1 Hari, Reset Waktu untuk Mode Petugas)
+  - `resources/js/Pages/Admin/Applications/Index.vue` (kolom SLA Tracker, badge `overdue`, penanda merah baris terlambat)
+  - `tests/Feature/{TimeTravelTest,SlaTrackerTest}.php`
+- **Verifikasi:**
+  - `npm run build` -> Vite production build berhasil (`3.58s`).
+  - `php vendor/bin/pint --test` -> passed.
+  - `php artisan test` -> 26 passed (215 assertions) pada SQLite `:memory:`.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
