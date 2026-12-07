@@ -28,6 +28,7 @@ class ListApplicationsQuery
      * @return list<array{
      *     id: string,
      *     applicant_name: string,
+     *     nik: ?string,
      *     status: string,
      *     raw_status: string,
      *     is_overdue: bool,
@@ -86,6 +87,7 @@ class ListApplicationsQuery
                 return [
                     'id' => $application->id,
                     'applicant_name' => $application->applicant_name,
+                    'nik' => $application->nik,
                     'status' => $sla['effective_status'],
                     'raw_status' => $application->status->value,
                     'is_overdue' => $sla['is_overdue'],

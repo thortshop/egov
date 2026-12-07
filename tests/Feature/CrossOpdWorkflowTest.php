@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Modules\Licensing\Models\Service;
 use App\Modules\Licensing\Models\WorkflowStep;
+use Database\Seeders\CitizenSeeder;
 use Database\Seeders\LicensingSeeder;
 use Database\Seeders\OrganizationSeeder;
 use Database\Seeders\PositionSeeder;
@@ -23,9 +24,9 @@ class CrossOpdWorkflowTest extends TestCase
             LicensingSeeder::class,
         ]);
 
-        $this->assertDatabaseCount('services', 2);
-        $this->assertDatabaseCount('service_requirements', 5);
-        $this->assertDatabaseCount('workflow_steps', 8);
+        $this->assertDatabaseCount('services', 3);
+        $this->assertDatabaseCount('service_requirements', 7);
+        $this->assertDatabaseCount('workflow_steps', 9);
 
         $pbg = Service::where('name', 'Izin Mendirikan Bangunan (PBG)')
             ->with(['organization', 'requirements', 'workflowSteps.organization'])
@@ -75,6 +76,7 @@ class CrossOpdWorkflowTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -82,6 +84,7 @@ class CrossOpdWorkflowTest extends TestCase
 
         $this->post('/applications', [
             'service_id' => $pbg->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'Hendra Kusuma (Fiktif)',
         ])->assertRedirect('/applications/create');
 

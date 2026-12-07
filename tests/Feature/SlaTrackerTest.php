@@ -7,6 +7,7 @@ use App\Modules\Licensing\Models\Application;
 use App\Modules\Licensing\Models\Service;
 use App\Modules\Licensing\Services\SlaCalculatorService;
 use App\Modules\Organization\Models\Position;
+use Database\Seeders\CitizenSeeder;
 use Database\Seeders\LicensingSeeder;
 use Database\Seeders\OrganizationSeeder;
 use Database\Seeders\PositionSeeder;
@@ -30,6 +31,7 @@ class SlaTrackerTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -39,6 +41,7 @@ class SlaTrackerTest extends TestCase
 
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'Pemohon Uji SLA (Fiktif)',
         ]);
 
@@ -62,6 +65,7 @@ class SlaTrackerTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -72,6 +76,7 @@ class SlaTrackerTest extends TestCase
 
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'Pemohon Selesai (Fiktif)',
         ]);
 
@@ -99,6 +104,7 @@ class SlaTrackerTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -109,6 +115,7 @@ class SlaTrackerTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:00:00'));
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'A - Sudah Selesai (Fiktif)',
         ]);
         $approvedApp = Application::where('applicant_name', 'A - Sudah Selesai (Fiktif)')->firstOrFail();
@@ -122,6 +129,7 @@ class SlaTrackerTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-12-05 08:00:00'));
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'B - Mendesak Dalam SLA (Fiktif)',
         ]);
 
@@ -129,6 +137,7 @@ class SlaTrackerTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-12-01 09:00:00'));
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'C - Paling Terlambat (Fiktif)',
         ]);
 

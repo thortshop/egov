@@ -3,6 +3,7 @@
 namespace App\Modules\Licensing\Models;
 
 use App\Modules\Licensing\Enums\ApplicationStatus;
+use App\Modules\Population\Models\Citizen;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ class Application extends Model
 
     protected $fillable = [
         'service_id',
+        'nik',
         'applicant_name',
         'status',
         'submitted_at',
@@ -47,6 +49,16 @@ class Application extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class, 'service_id');
+    }
+
+    /**
+     * Warga sintetis yang mengajukan permohonan.
+     *
+     * @return BelongsTo<Citizen, $this>
+     */
+    public function citizen(): BelongsTo
+    {
+        return $this->belongsTo(Citizen::class, 'nik', 'nik');
     }
 
     /**

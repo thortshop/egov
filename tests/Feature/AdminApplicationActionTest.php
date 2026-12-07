@@ -8,6 +8,7 @@ use App\Modules\Licensing\Models\Application;
 use App\Modules\Licensing\Models\ApplicationLog;
 use App\Modules\Licensing\Models\Service;
 use App\Modules\Organization\Models\Position;
+use Database\Seeders\CitizenSeeder;
 use Database\Seeders\LicensingSeeder;
 use Database\Seeders\OrganizationSeeder;
 use Database\Seeders\PositionSeeder;
@@ -34,6 +35,7 @@ class AdminApplicationActionTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -55,6 +57,7 @@ class AdminApplicationActionTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -63,6 +66,7 @@ class AdminApplicationActionTest extends TestCase
 
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'Rina Kartika (Fiktif)',
         ]);
 
@@ -98,6 +102,7 @@ class AdminApplicationActionTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -105,6 +110,7 @@ class AdminApplicationActionTest extends TestCase
 
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'Dedi Pratama (Fiktif)',
         ]);
 
@@ -135,6 +141,7 @@ class AdminApplicationActionTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -142,6 +149,7 @@ class AdminApplicationActionTest extends TestCase
 
         $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'Andi Wijaya (Fiktif)',
         ]);
 

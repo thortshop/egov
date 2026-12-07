@@ -25,11 +25,17 @@ class ApplicationController extends Controller
     {
         $validated = $request->validate([
             'service_id' => ['required', 'uuid', 'exists:services,id'],
+            'nik' => ['required', 'digits:16', 'exists:citizens,nik'],
             'applicant_name' => ['required', 'string', 'max:150'],
+        ], [
+            'nik.required' => 'NIK wajib diisi.',
+            'nik.digits' => 'NIK harus terdiri dari 16 digit.',
+            'nik.exists' => 'NIK tidak terdaftar di Disdukcapil',
         ]);
 
         $action->execute(
             serviceId: $validated['service_id'],
+            nik: $validated['nik'],
             applicantName: $validated['applicant_name'],
         );
 

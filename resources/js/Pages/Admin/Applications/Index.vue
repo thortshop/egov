@@ -118,6 +118,7 @@ function slaBadgeClass(app) {
                             >
                                 <td class="px-4 py-4">
                                     <div class="font-semibold text-slate-900">{{ app.applicant_name }}</div>
+                                    <div class="mt-0.5 text-xs text-slate-600">NIK: {{ app.nik || '—' }}</div>
                                     <div class="mt-0.5 text-xs font-medium text-slate-700">{{ app.service_name }}</div>
                                     <div class="text-xs text-slate-500">{{ app.organization_name }}</div>
                                     <div v-if="app.submitted_at" class="mt-1 text-[11px] text-slate-400">

@@ -20,13 +20,20 @@ class LicensingSeeder extends Seeder
 
     private const DLH_NAME = 'Dinas Lingkungan Hidup';
 
+    private const DISDUKCAPIL_NAME = 'Dinas Kependudukan dan Pencatatan Sipil';
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
         $organizations = Organization::query()
-            ->whereIn('name', [self::DPMPTSP_NAME, self::PUPR_NAME, self::DLH_NAME])
+            ->whereIn('name', [
+                self::DPMPTSP_NAME,
+                self::PUPR_NAME,
+                self::DLH_NAME,
+                self::DISDUKCAPIL_NAME,
+            ])
             ->get()
             ->keyBy('name');
 
@@ -181,6 +188,24 @@ class LicensingSeeder extends Seeder
                         'name' => 'Penandatanganan Izin',
                         'organization_name' => self::DPMPTSP_NAME,
                         'role_required' => 'Eselon II.b',
+                        'sla_hours' => 24,
+                    ],
+                ],
+            ],
+            [
+                'name' => 'Perekaman KTP-el',
+                'description' => 'Layanan simulasi perekaman KTP-el pada Disdukcapil; seluruh identitas dan prosedur merupakan asumsi fiktif.',
+                'organization_name' => self::DISDUKCAPIL_NAME,
+                'requirements' => [
+                    ['name' => 'Kartu Keluarga (Simulasi)', 'is_mandatory' => true],
+                    ['name' => 'Formulir Perekaman (Simulasi)', 'is_mandatory' => true],
+                ],
+                'workflow_steps' => [
+                    [
+                        'step_order' => 1,
+                        'name' => 'Perekaman & Verifikasi Identitas',
+                        'organization_name' => self::DISDUKCAPIL_NAME,
+                        'role_required' => 'Operator',
                         'sla_hours' => 24,
                     ],
                 ],

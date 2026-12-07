@@ -12,6 +12,7 @@ const props = defineProps({
 
 const form = useForm({
     service_id: props.services[0]?.id ?? '',
+    nik: '',
     applicant_name: '',
 });
 
@@ -22,7 +23,7 @@ const selectedService = computed(() =>
 function submitApplication() {
     form.post('/applications', {
         onSuccess: () => {
-            form.reset('applicant_name');
+            form.reset('nik', 'applicant_name');
         },
     });
 }
@@ -63,6 +64,29 @@ function submitApplication() {
                     >
                     <p v-if="form.errors.applicant_name" class="mt-1 text-xs text-rose-600">
                         {{ form.errors.applicant_name }}
+                    </p>
+                </div>
+
+                <div>
+                    <label for="nik" class="block text-sm font-medium text-slate-800">
+                        NIK (16 digit fiktif)
+                    </label>
+                    <input
+                        id="nik"
+                        v-model="form.nik"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="16"
+                        required
+                        autocomplete="off"
+                        placeholder="Masukkan NIK fiktif yang terdaftar"
+                        class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 focus:outline-none"
+                    >
+                    <p class="mt-1 text-xs text-slate-500">
+                        Gunakan data simulasi; jangan masukkan NIK asli.
+                    </p>
+                    <p v-if="form.errors.nik" class="mt-1 text-xs text-rose-600" role="alert">
+                        {{ form.errors.nik }}
                     </p>
                 </div>
 

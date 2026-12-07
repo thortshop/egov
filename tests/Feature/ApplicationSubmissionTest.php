@@ -6,6 +6,7 @@ use App\Modules\Licensing\Enums\ApplicationStatus;
 use App\Modules\Licensing\Models\Application;
 use App\Modules\Licensing\Models\ApplicationLog;
 use App\Modules\Licensing\Models\Service;
+use Database\Seeders\CitizenSeeder;
 use Database\Seeders\LicensingSeeder;
 use Database\Seeders\OrganizationSeeder;
 use Database\Seeders\PositionSeeder;
@@ -22,6 +23,7 @@ class ApplicationSubmissionTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -30,9 +32,10 @@ class ApplicationSubmissionTest extends TestCase
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
             ->component('Applications/Create')
-            ->has('services', 2)
+            ->has('services', 3)
             ->where('services.0.name', 'Izin Mendirikan Bangunan (PBG)')
             ->where('services.1.name', 'Izin Usaha Mikro')
+            ->where('services.2.name', 'Perekaman KTP-el')
         );
     }
 
@@ -41,6 +44,7 @@ class ApplicationSubmissionTest extends TestCase
         $this->seed([
             OrganizationSeeder::class,
             PositionSeeder::class,
+            CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
 
@@ -48,6 +52,7 @@ class ApplicationSubmissionTest extends TestCase
 
         $response = $this->post('/applications', [
             'service_id' => $service->id,
+            'nik' => '3201010000000001',
             'applicant_name' => 'Budi Santoso (Fiktif)',
         ]);
 
@@ -72,10 +77,11 @@ class ApplicationSubmissionTest extends TestCase
     {
         $response = $this->post('/applications', [
             'service_id' => '',
+            'nik' => '',
             'applicant_name' => '',
         ]);
 
-        $response->assertSessionHasErrors(['service_id', 'applicant_name']);
+        $response->assertSessionHasErrors(['service_id', 'nik', 'applicant_name']);
         $this->assertDatabaseCount('applications', 0);
         $this->assertDatabaseCount('application_logs', 0);
     }

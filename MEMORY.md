@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 8 Selesai — Dashboard Observability (Visualisasi Data)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/` dan `app/Modules/Licensing/` (Models, Enums, Queries termasuk `DashboardMetricsQuery`, Actions, Services `SimulatorClock` & `SlaCalculatorService`, serta `WorkflowStepPresenter`), Controllers termasuk `DashboardController`, UI Inertia + Vue 3 + `chart.js` / `vue-chartjs` (`Dashboard/Index.vue` di `/` & `/dashboard`, `About.vue` di `/about`, `MainLayout.vue`, dll.) telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/` & `app/Modules/Licensing/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
+- **Fase:** Fase 9 Selesai — Modul Kependudukan & Validasi NIK
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard, dan Feature Tests telah selesai dan teruji.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -146,4 +146,16 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `npm run build` -> Vite production build berhasil (`5.00s`).
   - `php vendor/bin/pint --test` -> passed.
   - `php artisan test` -> 31 passed (355 assertions) pada SQLite `:memory:`.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 9: Modul Kependudukan & Validasi NIK
+- **Tujuan:** Membuat modul Population dengan warga sintetis, layanan Perekaman KTP-el pada Disdukcapil, validasi NIK wajib untuk pengajuan, serta menampilkan NIK pada dashboard petugas.
+- **Perubahan:**
+  - `app/Modules/Population/Models/Citizen.php`; migrasi `database/migrations/2026_12_07_000009_create_citizens_table.php` dan `database/migrations/2026_12_07_000010_add_nik_to_applications_table.php`; `database/seeders/CitizenSeeder.php`.
+  - Pembaruan `database/seeders/{DatabaseSeeder,LicensingSeeder}.php`.
+  - Pembaruan `app/Modules/Licensing/{Actions/SubmitApplicationAction.php,Models/Application.php,Queries/ListApplicationsQuery.php}` dan `app/Http/Controllers/ApplicationController.php`.
+  - Pembaruan UI `resources/js/Pages/{Applications/Create.vue,Admin/Applications/Index.vue}`.
+  - Feature test `tests/Feature/CitizenValidationTest.php`; fixture dan ekspektasi terkait diperbarui pada test aplikasi, dashboard, SLA, workflow, dan katalog layanan.
+- **Verifikasi:** `npm run build` -> berhasil; `php artisan test` -> 35 passed (419 assertions); `./vendor/bin/pint` dan `./vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
