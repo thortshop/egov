@@ -80,16 +80,17 @@ class CrossOpdWorkflowTest extends TestCase
             LicensingSeeder::class,
         ]);
 
+        $wargaUser = $this->createWargaUser();
+        $petugasUser = $this->createPetugasUser();
         $pbg = Service::where('name', 'Izin Mendirikan Bangunan (PBG)')->firstOrFail();
 
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $pbg->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'Hendra Kusuma (Fiktif)',
         ])->assertRedirect('/applications/create');
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
-            ->get('/admin/applications');
+        $response = $this->actingAs($petugasUser)->get('/admin/applications');
 
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page

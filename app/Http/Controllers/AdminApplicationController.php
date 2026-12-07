@@ -18,8 +18,6 @@ class AdminApplicationController extends Controller
 {
     public function index(Request $request, ListApplicationsQuery $query): Response
     {
-        $this->ensureOfficerMode($request);
-
         return Inertia::render('Admin/Applications/Index', [
             'applications' => $query->applications(),
             'positions' => $query->positions(),
@@ -31,8 +29,6 @@ class AdminApplicationController extends Controller
         Application $application,
         ProcessApplicationAction $processor,
     ): RedirectResponse {
-        $this->ensureOfficerMode($request);
-
         $validated = $request->validate([
             'action' => ['required', 'string', 'in:approve,reject'],
             'actor_id' => ['nullable', 'uuid', 'exists:positions,id'],
@@ -53,10 +49,5 @@ class AdminApplicationController extends Controller
         return redirect()
             ->route('admin.applications.index')
             ->with('success', "Permohonan berhasil {$label} dan dicatat dalam ApplicationLog.");
-    }
-
-    private function ensureOfficerMode(Request $request): void
-    {
-        abort_unless($request->session()->get('simulator_role', 'warga') === 'petugas', 403);
     }
 }

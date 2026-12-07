@@ -27,7 +27,8 @@ class ApplicationSubmissionTest extends TestCase
             LicensingSeeder::class,
         ]);
 
-        $response = $this->get('/applications/create');
+        $response = $this->actingAs($this->createWargaUser())
+            ->get('/applications/create');
 
         $response->assertStatus(200);
         $response->assertInertia(fn (Assert $page) => $page
@@ -48,6 +49,7 @@ class ApplicationSubmissionTest extends TestCase
             LicensingSeeder::class,
         ]);
 
+        $this->actingAs($this->createWargaUser());
         $service = Service::where('name', 'Izin Usaha Mikro')->firstOrFail();
 
         $response = $this->post('/applications', [
@@ -75,11 +77,12 @@ class ApplicationSubmissionTest extends TestCase
 
     public function test_post_applications_validates_required_fields(): void
     {
-        $response = $this->post('/applications', [
-            'service_id' => '',
-            'nik' => '',
-            'applicant_name' => '',
-        ]);
+        $response = $this->actingAs($this->createWargaUser())
+            ->post('/applications', [
+                'service_id' => '',
+                'nik' => '',
+                'applicant_name' => '',
+            ]);
 
         $response->assertSessionHasErrors(['service_id', 'nik', 'applicant_name']);
         $this->assertDatabaseCount('applications', 0);

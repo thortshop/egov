@@ -4,7 +4,8 @@ import { computed } from 'vue';
 
 const page = usePage();
 const currentUrl = computed(() => page.url);
-const simulatorRole = computed(() => page.props.simulatorRole || 'warga');
+const user = computed(() => page.props.auth?.user ?? null);
+const isPetugas = computed(() => user.value?.is_petugas === true);
 const simulationDate = computed(() => page.props.simulationDate);
 const flashSuccess = computed(() => page.props.flash?.success);
 const flashError = computed(() => page.props.flash?.error);
@@ -17,7 +18,7 @@ const navItems = computed(() => {
         { label: 'Tentang', href: '/about', match: (url) => url.startsWith('/about') },
     ];
 
-    if (simulatorRole.value === 'petugas') {
+    if (isPetugas.value) {
         items.push({
             label: 'Proses Izin',
             href: '/admin/applications',
@@ -28,7 +29,7 @@ const navItems = computed(() => {
             href: '/admin/workflows',
             match: (url) => url.startsWith('/admin/workflows'),
         });
-    } else {
+    } else if (user.value) {
         items.push({
             label: 'Ajukan Izin',
             href: '/applications/create',
@@ -39,16 +40,12 @@ const navItems = computed(() => {
     return items;
 });
 
-function switchRole(role) {
-    if (simulatorRole.value === role) {
-        return;
-    }
-
-    router.post('/simulator/role', { role }, { preserveScroll: true });
-}
-
 function advanceTime(payload) {
     router.post('/simulator/time-travel', payload, { preserveScroll: true });
+}
+
+function logout() {
+    router.post('/logout');
 }
 </script>
 
@@ -89,41 +86,35 @@ function advanceTime(payload) {
                         </Link>
                     </nav>
 
-                    <div
-                        class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5"
-                        role="group"
-                        aria-label="Role Switcher"
-                    >
+                    <div v-if="user" class="flex items-center gap-3 border-l border-slate-200 pl-3">
+                        <div class="text-right">
+                            <div class="text-xs font-semibold text-slate-900">
+                                {{ user.name }}
+                            </div>
+                            <div class="text-[11px] text-slate-500">
+                                {{ user.position_title || 'Warga' }}
+                            </div>
+                        </div>
                         <button
                             type="button"
-                            :class="[
-                                'rounded-md px-2.5 py-1.5 text-xs font-semibold transition',
-                                simulatorRole === 'warga'
-                                    ? 'bg-white text-emerald-800 shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900',
-                            ]"
-                            @click="switchRole('warga')"
+                            class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                            @click="logout"
                         >
-                            Mode Warga
-                        </button>
-                        <button
-                            type="button"
-                            :class="[
-                                'rounded-md px-2.5 py-1.5 text-xs font-semibold transition',
-                                simulatorRole === 'petugas'
-                                    ? 'bg-white text-indigo-800 shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900',
-                            ]"
-                            @click="switchRole('petugas')"
-                        >
-                            Mode Petugas
+                            Logout
                         </button>
                     </div>
+                    <Link
+                        v-else
+                        href="/login"
+                        class="rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+                    >
+                        Login
+                    </Link>
                 </div>
             </div>
 
             <div
-                v-if="simulatorRole === 'petugas' && simulationDate"
+                v-if="isPetugas && simulationDate"
                 class="border-t border-slate-100 bg-indigo-50/70"
             >
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6 lg:px-8">

@@ -36,6 +36,7 @@ class SlaTrackerTest extends TestCase
         ]);
 
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:00:00'));
+        $this->actingAs($this->createWargaUser());
 
         $service = Service::where('name', 'Izin Usaha Mikro')->with('workflowSteps')->firstOrFail();
 
@@ -73,7 +74,10 @@ class SlaTrackerTest extends TestCase
 
         $service = Service::where('name', 'Izin Usaha Mikro')->firstOrFail();
         $actor = Position::where('title', 'Kepala Dinas')->firstOrFail();
+        $wargaUser = $this->createWargaUser();
+        $petugasUser = $this->createPetugasUser();
 
+        $this->actingAs($wargaUser);
         $this->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
@@ -82,7 +86,7 @@ class SlaTrackerTest extends TestCase
 
         $application = Application::where('applicant_name', 'Pemohon Selesai (Fiktif)')->firstOrFail();
 
-        $this->withSession(['simulator_role' => 'petugas'])
+        $this->actingAs($petugasUser)
             ->post("/admin/applications/{$application->id}/action", [
                 'action' => ApplicationAction::APPROVE->value,
                 'actor_id' => $actor->id,
@@ -110,16 +114,18 @@ class SlaTrackerTest extends TestCase
 
         $service = Service::where('name', 'Izin Usaha Mikro')->firstOrFail();
         $actor = Position::where('title', 'Kepala Dinas')->firstOrFail();
+        $wargaUser = $this->createWargaUser();
+        $petugasUser = $this->createPetugasUser();
 
         // 1) Sudah disetujui (selesai)
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:00:00'));
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'A - Sudah Selesai (Fiktif)',
         ]);
         $approvedApp = Application::where('applicant_name', 'A - Sudah Selesai (Fiktif)')->firstOrFail();
-        $this->withSession(['simulator_role' => 'petugas'])
+        $this->actingAs($petugasUser)
             ->post("/admin/applications/{$approvedApp->id}/action", [
                 'action' => 'approve',
                 'actor_id' => $actor->id,
@@ -127,7 +133,7 @@ class SlaTrackerTest extends TestCase
 
         // 2) Baru diajukan 1 hari sebelum time-travel selesai (masih dalam SLA)
         Carbon::setTestNow(Carbon::parse('2026-12-05 08:00:00'));
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'B - Mendesak Dalam SLA (Fiktif)',
@@ -135,7 +141,7 @@ class SlaTrackerTest extends TestCase
 
         // 3) Diajukan paling lama, akan overdue saat time-travel
         Carbon::setTestNow(Carbon::parse('2026-12-01 09:00:00'));
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'C - Paling Terlambat (Fiktif)',
@@ -144,7 +150,7 @@ class SlaTrackerTest extends TestCase
         // Set jam sekarang ke 2026-12-05 08:00 lalu maju 2 hari -> 2026-12-07 08:00 (C terlambat ~47 jam, B sisa 48 jam)
         Carbon::setTestNow(Carbon::parse('2026-12-05 08:00:00'));
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($petugasUser)
             ->post('/simulator/time-travel', ['days' => 2]);
         $response->assertRedirect();
 

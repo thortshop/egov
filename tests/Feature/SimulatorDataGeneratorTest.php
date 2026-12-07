@@ -19,7 +19,7 @@ class SimulatorDataGeneratorTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $validNiks = Citizen::query()->pluck('nik')->all();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->createPetugasUser())
             ->post('/simulator/generate-data');
 
         $response->assertRedirect();
@@ -59,7 +59,9 @@ class SimulatorDataGeneratorTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->post('/simulator/generate-data')->assertForbidden();
+        $this->actingAs($this->createWargaUser())
+            ->post('/simulator/generate-data')
+            ->assertForbidden();
 
         $this->assertDatabaseCount('applications', 0);
     }

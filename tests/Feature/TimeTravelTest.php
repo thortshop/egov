@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\PositionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -10,6 +11,14 @@ use Tests\TestCase;
 class TimeTravelTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(PositionSeeder::class);
+        $this->actingAs($this->createPetugasUser());
+    }
 
     protected function tearDown(): void
     {

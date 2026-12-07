@@ -35,17 +35,19 @@ class DashboardTest extends TestCase
 
         $service = Service::where('name', 'Izin Usaha Mikro')->firstOrFail();
         $actor = Position::where('title', 'Kepala Dinas')->firstOrFail();
+        $wargaUser = $this->createWargaUser();
+        $petugasUser = $this->createPetugasUser();
 
         // 1) Approved dalam 12 jam
         Carbon::setTestNow(Carbon::parse('2026-12-01 08:00:00'));
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'Pemohon Approved (Fiktif)',
         ]);
         $approvedApp = Application::where('applicant_name', 'Pemohon Approved (Fiktif)')->firstOrFail();
         Carbon::setTestNow(Carbon::parse('2026-12-01 20:00:00'));
-        $this->withSession(['simulator_role' => 'petugas'])
+        $this->actingAs($petugasUser)
             ->post("/admin/applications/{$approvedApp->id}/action", [
                 'action' => 'approve',
                 'actor_id' => $actor->id,
@@ -53,14 +55,14 @@ class DashboardTest extends TestCase
 
         // 2) Rejected dalam 24 jam
         Carbon::setTestNow(Carbon::parse('2026-12-02 08:00:00'));
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'Pemohon Rejected (Fiktif)',
         ]);
         $rejectedApp = Application::where('applicant_name', 'Pemohon Rejected (Fiktif)')->firstOrFail();
         Carbon::setTestNow(Carbon::parse('2026-12-03 08:00:00'));
-        $this->withSession(['simulator_role' => 'petugas'])
+        $this->actingAs($petugasUser)
             ->post("/admin/applications/{$rejectedApp->id}/action", [
                 'action' => 'reject',
                 'actor_id' => $actor->id,
@@ -68,7 +70,7 @@ class DashboardTest extends TestCase
 
         // 3) Overdue (diajukan 2026-12-01 09:00, SLA 96 jam -> lewat saat 2026-12-07 08:00)
         Carbon::setTestNow(Carbon::parse('2026-12-01 09:00:00'));
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'Pemohon Overdue (Fiktif)',
@@ -76,7 +78,7 @@ class DashboardTest extends TestCase
 
         // 4) Aktif masih dalam SLA
         Carbon::setTestNow(Carbon::parse('2026-12-07 07:00:00'));
-        $this->post('/applications', [
+        $this->actingAs($wargaUser)->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
             'applicant_name' => 'Pemohon Aktif (Fiktif)',

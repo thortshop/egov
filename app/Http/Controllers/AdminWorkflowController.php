@@ -19,8 +19,6 @@ class AdminWorkflowController extends Controller
 {
     public function index(Request $request, ListLicensingServicesQuery $services): Response
     {
-        $this->ensureOfficerMode($request);
-
         return Inertia::render('Admin/Workflows/Index', [
             'services' => $services->execute(),
             'organizations' => Organization::query()
@@ -39,8 +37,6 @@ class AdminWorkflowController extends Controller
         WorkflowStep $workflowStep,
         UpdateWorkflowStepSlaAction $updateSla,
     ): RedirectResponse {
-        $this->ensureOfficerMode($request);
-
         $validated = $request->validate([
             'sla_hours' => ['required', 'integer', 'min:1'],
         ]);
@@ -57,8 +53,6 @@ class AdminWorkflowController extends Controller
         Service $service,
         CreateWorkflowStepAction $createStep,
     ): RedirectResponse {
-        $this->ensureOfficerMode($request);
-
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'role_required' => ['required', 'string', 'max:255'],
@@ -90,8 +84,6 @@ class AdminWorkflowController extends Controller
         WorkflowStep $workflowStep,
         DeleteWorkflowStepAction $deleteStep,
     ): RedirectResponse {
-        $this->ensureOfficerMode($request);
-
         if (! $deleteStep->execute($workflowStep)) {
             return redirect()
                 ->route('admin.workflows.index')
@@ -101,10 +93,5 @@ class AdminWorkflowController extends Controller
         return redirect()
             ->route('admin.workflows.index')
             ->with('success', 'Langkah workflow berhasil dihapus.');
-    }
-
-    private function ensureOfficerMode(Request $request): void
-    {
-        abort_unless($request->session()->get('simulator_role', 'warga') === 'petugas', 403);
     }
 }

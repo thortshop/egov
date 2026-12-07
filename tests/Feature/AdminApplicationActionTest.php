@@ -20,16 +20,6 @@ class AdminApplicationActionTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_role_switcher_updates_simulator_role_in_session(): void
-    {
-        $response = $this->post('/simulator/role', [
-            'role' => 'petugas',
-        ]);
-
-        $response->assertRedirect();
-        $response->assertSessionHas('simulator_role', 'petugas');
-    }
-
     public function test_admin_applications_index_requires_petugas_mode(): void
     {
         $this->seed([
@@ -39,9 +29,11 @@ class AdminApplicationActionTest extends TestCase
             LicensingSeeder::class,
         ]);
 
-        $this->get('/admin/applications')->assertStatus(403);
+        $this->actingAs($this->createWargaUser())
+            ->get('/admin/applications')
+            ->assertForbidden();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->createPetugasUser())
             ->get('/admin/applications');
 
         $response->assertStatus(200);
@@ -63,7 +55,9 @@ class AdminApplicationActionTest extends TestCase
 
         $service = Service::where('name', 'Izin Usaha Mikro')->firstOrFail();
         $actor = Position::where('title', 'Kepala Dinas')->firstOrFail();
+        $petugasUser = $this->createPetugasUser();
 
+        $this->actingAs($petugasUser);
         $this->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
@@ -72,12 +66,11 @@ class AdminApplicationActionTest extends TestCase
 
         $application = Application::where('applicant_name', 'Rina Kartika (Fiktif)')->firstOrFail();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
-            ->post("/admin/applications/{$application->id}/action", [
-                'action' => 'approve',
-                'actor_id' => $actor->id,
-                'notes' => 'Seluruh syarat lengkap dan izin disetujui.',
-            ]);
+        $response = $this->post("/admin/applications/{$application->id}/action", [
+            'action' => 'approve',
+            'actor_id' => $actor->id,
+            'notes' => 'Seluruh syarat lengkap dan izin disetujui.',
+        ]);
 
         $response->assertRedirect('/admin/applications');
         $response->assertSessionHas('success');
@@ -107,7 +100,9 @@ class AdminApplicationActionTest extends TestCase
         ]);
 
         $service = Service::where('name', 'Izin Usaha Mikro')->firstOrFail();
+        $petugasUser = $this->createPetugasUser();
 
+        $this->actingAs($petugasUser);
         $this->post('/applications', [
             'service_id' => $service->id,
             'nik' => '3201010000000001',
@@ -116,11 +111,10 @@ class AdminApplicationActionTest extends TestCase
 
         $application = Application::where('applicant_name', 'Dedi Pratama (Fiktif)')->firstOrFail();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
-            ->post("/admin/applications/{$application->id}/action", [
-                'action' => 'reject',
-                'notes' => 'Surat keterangan usaha tidak sesuai.',
-            ]);
+        $response = $this->post("/admin/applications/{$application->id}/action", [
+            'action' => 'reject',
+            'notes' => 'Surat keterangan usaha tidak sesuai.',
+        ]);
 
         $response->assertRedirect('/admin/applications');
 
@@ -145,6 +139,7 @@ class AdminApplicationActionTest extends TestCase
             LicensingSeeder::class,
         ]);
 
+        $this->actingAs($this->createWargaUser());
         $service = Service::where('name', 'Izin Usaha Mikro')->firstOrFail();
 
         $this->post('/applications', [

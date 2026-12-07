@@ -36,9 +36,18 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
-            'simulatorRole' => $request->session()->get('simulator_role', 'warga'),
+            'auth' => [
+                'user' => $user ? [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'position_title' => $user->position?->title,
+                    'is_petugas' => $user->position_id !== null,
+                ] : null,
+            ],
             'simulationDate' => fn (): array => app(SimulatorClock::class)->payload(),
             'flash' => [
                 'success' => $request->session()->get('success'),

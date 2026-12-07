@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Modules\Licensing\Models\Application;
 use App\Modules\Licensing\Models\Service;
 use App\Modules\Licensing\Models\WorkflowStep;
@@ -19,6 +20,8 @@ class AdminWorkflowConfigurationTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $petugasUser;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,14 +32,18 @@ class AdminWorkflowConfigurationTest extends TestCase
             CitizenSeeder::class,
             LicensingSeeder::class,
         ]);
+
+        $this->petugasUser = $this->createPetugasUser();
+        $this->actingAs($this->petugasUser);
     }
 
     public function test_workflow_configuration_page_is_available_only_in_officer_mode(): void
     {
-        $this->get('/admin/workflows')->assertForbidden();
+        $this->actingAs($this->createWargaUser())
+            ->get('/admin/workflows')
+            ->assertForbidden();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
-            ->get('/admin/workflows');
+        $response = $this->actingAs($this->petugasUser)->get('/admin/workflows');
 
         $response->assertOk();
         $response->assertInertia(fn (Assert $page) => $page
@@ -53,7 +60,7 @@ class AdminWorkflowConfigurationTest extends TestCase
             ->firstOrFail();
         $step = $service->workflowSteps()->orderBy('step_order')->firstOrFail();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->petugasUser)
             ->patch("/admin/workflows/{$step->id}/sla", ['sla_hours' => 60]);
 
         $response->assertRedirect('/admin/workflows');
@@ -82,7 +89,7 @@ class AdminWorkflowConfigurationTest extends TestCase
             ->where('name', 'Perekaman KTP-el')
             ->firstOrFail();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->petugasUser)
             ->post("/admin/workflows/{$service->id}/steps", [
                 'name' => 'Pemeriksaan Akhir (Simulasi)',
                 'role_required' => 'Operator',
@@ -118,7 +125,7 @@ class AdminWorkflowConfigurationTest extends TestCase
             'is_assumption' => true,
         ];
 
-        $this->withSession(['simulator_role' => 'petugas'])
+        $this->actingAs($this->petugasUser)
             ->post("/admin/workflows/{$service->id}/steps", $attributes)
             ->assertRedirect('/admin/workflows');
 
@@ -138,7 +145,7 @@ class AdminWorkflowConfigurationTest extends TestCase
             app(SlaCalculatorService::class)->evaluate($withStep, Carbon::parse('2026-12-01 08:00:00'))['total_sla_hours']
         );
 
-        $this->withSession(['simulator_role' => 'petugas'])
+        $this->actingAs($this->petugasUser)
             ->delete("/admin/workflows/{$addedStep->id}")
             ->assertRedirect('/admin/workflows');
 
@@ -164,7 +171,7 @@ class AdminWorkflowConfigurationTest extends TestCase
             ->where('step_order', 3)
             ->firstOrFail();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->petugasUser)
             ->delete("/admin/workflows/{$step->id}");
 
         $response->assertRedirect('/admin/workflows');
@@ -184,7 +191,7 @@ class AdminWorkflowConfigurationTest extends TestCase
             'applicant_name' => 'Pemohon Dengan Riwayat (Fiktif)',
         ])->assertRedirect();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->petugasUser)
             ->delete("/admin/workflows/{$step->id}");
 
         $response->assertRedirect('/admin/workflows');
@@ -196,25 +203,21 @@ class AdminWorkflowConfigurationTest extends TestCase
     {
         $step = WorkflowStep::query()->firstOrFail();
 
-        $this->patch("/admin/workflows/{$step->id}/sla", ['sla_hours' => 12])
+        $this->actingAs($this->createWargaUser())
+            ->patch("/admin/workflows/{$step->id}/sla", ['sla_hours' => 12])
             ->assertForbidden();
     }
 
-    public function test_switching_to_warga_from_workflow_configuration_redirects_out_of_admin_area(): void
+    public function test_simulator_role_switch_route_is_removed(): void
     {
-        $response = $this->from('/admin/workflows')
-            ->withSession(['simulator_role' => 'petugas'])
-            ->post('/simulator/role', ['role' => 'warga']);
-
-        $response->assertRedirect('/applications/create');
-        $response->assertSessionHas('simulator_role', 'warga');
+        $this->post('/simulator/role', ['role' => 'warga'])->assertNotFound();
     }
 
     public function test_sla_hours_must_be_a_positive_integer(): void
     {
         $step = WorkflowStep::query()->firstOrFail();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->petugasUser)
             ->patch("/admin/workflows/{$step->id}/sla", ['sla_hours' => 0]);
 
         $response->assertSessionHasErrors('sla_hours');
@@ -230,7 +233,7 @@ class AdminWorkflowConfigurationTest extends TestCase
             ->whereHas('service', fn ($query) => $query->where('name', 'Perekaman KTP-el'))
             ->firstOrFail();
 
-        $response = $this->withSession(['simulator_role' => 'petugas'])
+        $response = $this->actingAs($this->petugasUser)
             ->delete("/admin/workflows/{$step->id}");
 
         $response->assertRedirect('/admin/workflows');

@@ -23,7 +23,7 @@ const props = defineProps({
 });
 
 const page = usePage();
-const simulatorRole = computed(() => page.props.simulatorRole || 'warga');
+const isPetugas = computed(() => page.props.auth?.user?.is_petugas === true);
 
 function generateDummyData() {
     if (!window.confirm('Buat 50 data pengajuan simulasi?')) {
@@ -137,7 +137,7 @@ const statCards = computed(() => [
 
                 <div class="flex flex-wrap items-center gap-2.5">
                     <button
-                        v-if="simulatorRole === 'petugas'"
+                        v-if="isPetugas"
                         type="button"
                         class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
                         @click="generateDummyData"
@@ -145,10 +145,10 @@ const statCards = computed(() => [
                         Generate Dummy Data
                     </button>
                     <Link
-                        :href="simulatorRole === 'petugas' ? '/admin/applications' : '/applications/create'"
+                        :href="isPetugas ? '/admin/applications' : '/applications/create'"
                         class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-500"
                     >
-                        {{ simulatorRole === 'petugas' ? 'Buka Antrean Petugas' : 'Ajukan Permohonan Baru' }}
+                        {{ isPetugas ? 'Buka Antrean Petugas' : 'Ajukan Permohonan Baru' }}
                     </Link>
                     <Link
                         href="/licensing"
@@ -206,7 +206,7 @@ const statCards = computed(() => [
                             Belum ada data permohonan untuk divisualisasikan.
                         </p>
                         <p class="mt-1 text-xs text-slate-500">
-                            Ajukan permohonan simulasi melalui Mode Warga untuk mulai melihat grafik beban kerja OPD.
+                            Ajukan permohonan simulasi melalui akun Warga untuk mulai melihat grafik beban kerja OPD.
                         </p>
                     </div>
                 </div>

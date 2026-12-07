@@ -65,6 +65,7 @@ class CitizenValidationTest extends TestCase
         ]);
 
         $service = Service::where('name', 'Perekaman KTP-el')->firstOrFail();
+        $this->actingAs($this->createWargaUser());
 
         $webResponse = $this->from('/applications/create')->post('/applications', [
             'service_id' => $service->id,
@@ -100,6 +101,7 @@ class CitizenValidationTest extends TestCase
         ]);
 
         $service = Service::where('name', 'Perekaman KTP-el')->firstOrFail();
+        $this->actingAs($this->createWargaUser());
 
         $response = $this->post('/applications', [
             'service_id' => $service->id,
@@ -114,7 +116,7 @@ class CitizenValidationTest extends TestCase
         $this->assertNotNull($application);
         $this->assertSame('Budi Santoso (Fiktif)', $application->citizen->name);
 
-        $dashboard = $this->withSession(['simulator_role' => 'petugas'])
+        $dashboard = $this->actingAs($this->createPetugasUser())
             ->get('/admin/applications');
 
         $dashboard->assertStatus(200);

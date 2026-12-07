@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 11 Selesai — Simulation Data Generator
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard, konfigurasi workflow/SLA, dan Feature Tests telah selesai dan teruji.
+- **Fase:** Fase 12 Selesai — Real Authentication & RBAC
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard, konfigurasi workflow/SLA, autentikasi Laravel, RBAC berbasis jabatan, dan Feature Tests telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Menunggu penetapan fase berikutnya melalui Handshake; generator pengajuan sintetis menambahkan data memakai skema saat ini tanpa migration.
+- **Prioritas Utama:** Menunggu penetapan Fase 13 melalui Handshake.
 
 ---
 
@@ -182,5 +182,17 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `tests/Feature/SimulatorDataGeneratorTest.php` menguji jumlah data, NIK terdaftar, audit log/status, dan larangan akses Mode Warga.
   - Tidak ada perubahan migration atau dependensi.
 - **Verifikasi:** Test awal merah karena endpoint belum ada; setelah implementasi `php artisan test --filter=SimulatorDataGeneratorTest` -> 2 passed (289 assertions); `php artisan test` -> 47 passed (754 assertions); `npm run build` -> berhasil; `php vendor/bin/pint` dan `php vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 12: Real Authentication & RBAC
+- **Tujuan:** Mengganti Role Switcher dengan autentikasi Laravel dan otorisasi petugas berdasarkan `users.position_id`, mewajibkan login untuk pengajuan, serta memperbarui UI dan seluruh Feature Test terkait.
+- **Perubahan:**
+  - Migrasi `database/migrations/2026_12_07_000011_add_position_id_to_users_table.php`; relasi jabatan pada `app/Models/User.php`; pembaruan `database/factories/UserFactory.php`; `database/seeders/UserSeeder.php` dan `DatabaseSeeder.php`.
+  - `app/Http/Controllers/AuthController.php`, `app/Http/Middleware/EnsureUserIsPetugas.php`, pembaruan `bootstrap/app.php`, `routes/web.php`, dan `app/Http/Middleware/HandleInertiaRequests.php`; penghapusan `app/Http/Controllers/SimulatorRoleController.php` serta pemeriksaan role berbasis session di controller admin/generator.
+  - `resources/js/Pages/Auth/Login.vue`, pembaruan `resources/js/Layouts/MainLayout.vue` dan `resources/js/Pages/Dashboard/Index.vue`; pengguna tampil dengan nama dan jabatan, disertai tombol Logout.
+  - `tests/Feature/AuthenticationAuthorizationTest.php` membuktikan akses warga 403 dan petugas 200 serta alur login/logout/seeder. Test lama terkait admin dan pengajuan kini menggunakan `actingAs()`.
+  - Akun demo hasil seeder: `warga@egov.test` dan `petugas@egov.test`, keduanya memakai kata sandi simulasi `password`.
+- **Verifikasi:** Test awal RBAC merah karena petugas menerima 403; setelah implementasi, `php artisan test` -> 54 passed (809 assertions); `npm run build` -> berhasil; `php vendor\bin\pint` dan `php vendor\bin\pint --test` -> passed; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
