@@ -6,8 +6,8 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 12 Selesai — Real Authentication & RBAC
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard, konfigurasi workflow/SLA, autentikasi Laravel, RBAC berbasis jabatan, dan Feature Tests telah selesai dan teruji.
+- **Fase:** Fase 13 Selesai — Citizen Dashboard (Lacak Status Izin)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga untuk lacak izin berdasarkan NIK akun, konfigurasi workflow/SLA, autentikasi Laravel, RBAC berbasis jabatan, dan Feature Tests telah selesai dan teruji.
 - **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
 
 ---
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Menunggu penetapan Fase 13 melalui Handshake.
+- **Prioritas Utama:** Menunggu penetapan fase berikutnya melalui Handshake.
 
 ---
 
@@ -194,5 +194,17 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `tests/Feature/AuthenticationAuthorizationTest.php` membuktikan akses warga 403 dan petugas 200 serta alur login/logout/seeder. Test lama terkait admin dan pengajuan kini menggunakan `actingAs()`.
   - Akun demo hasil seeder: `warga@egov.test` dan `petugas@egov.test`, keduanya memakai kata sandi simulasi `password`.
 - **Verifikasi:** Test awal RBAC merah karena petugas menerima 403; setelah implementasi, `php artisan test` -> 54 passed (809 assertions); `npm run build` -> berhasil; `php vendor\bin\pint` dan `php vendor\bin\pint --test` -> passed; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-07 — Fase 13: Citizen Dashboard (Lacak Status Izin)
+- **Tujuan:** Membuat dashboard warga untuk melihat permohonan milik sendiri, status SLA, dan audit trail; menambahkan NIK sintetis ke akun warga demo.
+- **Perubahan:**
+  - Migrasi `database/migrations/2026_12_07_000012_add_nik_to_users_table.php` menambahkan hanya kolom nullable `users.nik`; `app/Models/User.php` mengizinkan atribut NIK.
+  - `database/seeders/UserSeeder.php` menghubungkan akun warga ke NIK sintetis pertama dari `CitizenSeeder`; `database/seeders/DatabaseSeeder.php` menjalankan `CitizenSeeder` lebih dahulu.
+  - `app/Modules/Licensing/Queries/ListCitizenApplicationsQuery.php` membatasi data dengan NIK akun dan memetakan SLA serta log aktor/tahapan; `app/Http/Controllers/CitizenApplicationController.php` menyajikan route `/my-applications`.
+  - `resources/js/Pages/Citizen/Applications/Index.vue` menampilkan kartu permohonan dan modal timeline; `resources/js/Layouts/MainLayout.vue` menambahkan menu "Lacak Izin" untuk akun tanpa jabatan.
+  - `tests/Feature/CitizenApplicationsTest.php` menguji isolasi permohonan, SLA/audit trail, akun tanpa NIK, dan autentikasi; `tests/Feature/AuthenticationAuthorizationTest.php` memverifikasi seeder memberi NIK yang benar.
+- **Verifikasi:** Test awal merah karena kolom/route belum tersedia. Setelah implementasi, `php artisan test` -> 57 passed (847 assertions); `npm run build` -> berhasil; `php vendor\bin\pint` dan `php vendor\bin\pint --test` -> passed; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.

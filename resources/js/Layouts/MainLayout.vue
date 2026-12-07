@@ -35,6 +35,11 @@ const navItems = computed(() => {
             href: '/applications/create',
             match: (url) => url.startsWith('/applications'),
         });
+        items.push({
+            label: 'Lacak Izin',
+            href: '/my-applications',
+            match: (url) => url.startsWith('/my-applications'),
+        });
     }
 
     return items;

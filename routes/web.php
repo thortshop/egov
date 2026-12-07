@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminApplicationController;
 use App\Http\Controllers\AdminWorkflowController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CitizenApplicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LicensingController;
 use App\Http\Controllers\OrganizationController;
@@ -41,6 +42,9 @@ Route::get('/licensing', [LicensingController::class, 'index'])
     ->name('licensing.index');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/my-applications', [CitizenApplicationController::class, 'index'])
+        ->name('my-applications.index');
+
     Route::get('/applications/create', [ApplicationController::class, 'create'])
         ->name('applications.create');
 

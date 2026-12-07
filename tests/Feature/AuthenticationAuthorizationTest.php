@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\PositionSeeder;
-use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -100,15 +100,13 @@ class AuthenticationAuthorizationTest extends TestCase
 
     public function test_user_seeder_creates_warga_and_petugas_accounts(): void
     {
-        $this->seed([
-            PositionSeeder::class,
-            UserSeeder::class,
-        ]);
+        $this->seed(DatabaseSeeder::class);
 
         $warga = User::query()->where('email', 'warga@egov.test')->firstOrFail();
         $petugas = User::query()->where('email', 'petugas@egov.test')->firstOrFail();
 
         $this->assertNull($warga->position_id);
+        $this->assertSame('3201010000000001', $warga->nik);
         $this->assertSame('Kepala Dinas', $petugas->position->title);
         $this->assertTrue(Hash::check('password', $petugas->password));
     }
