@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminApplicationController;
+use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminDocumentController;
 use App\Http\Controllers\AdminWorkflowController;
 use App\Http\Controllers\ApplicationController;
@@ -80,6 +81,9 @@ Route::middleware(['auth', 'petugas'])->group(function () {
 
     Route::get('/admin/workflows', [AdminWorkflowController::class, 'index'])
         ->name('admin.workflows.index');
+
+    Route::get('/admin/audit-logs', [AdminAuditLogController::class, 'index'])
+        ->name('admin.audit-logs.index');
 
     Route::patch('/admin/workflows/{workflowStep}/sla', [AdminWorkflowController::class, 'updateSla'])
         ->name('admin.workflows.sla.update');

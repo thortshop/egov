@@ -32,6 +32,11 @@ const navItems = computed(() => {
             match: (url) => url.startsWith('/admin/workflows'),
         });
         items.push({
+            label: 'Audit Log Sistem',
+            href: '/admin/audit-logs',
+            match: (url) => url.startsWith('/admin/audit-logs'),
+        });
+        items.push({
             label: 'Laporan Simulasi',
             href: '/reports/simulation',
             match: (url) => url.startsWith('/reports/simulation'),

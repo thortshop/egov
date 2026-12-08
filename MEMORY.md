@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 17 Selesai — In-App Notifications (Sistem Notifikasi)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, serta notifikasi in-app telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, serta Feature Tests di `tests/Feature/`.
+- **Fase:** Fase 18 Selesai — System Audit Log (Pelacakan Aktivitas Birokrat)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, serta audit perubahan konfigurasi telah selesai dan teruji.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -253,5 +253,17 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `app/Http/Controllers/NotificationController.php` dan `routes/web.php` menyediakan endpoint terautentikasi yang membatasi update pada notifikasi milik user.
   - `app/Http/Middleware/HandleInertiaRequests.php` membagikan unread count dan 10 notifikasi terbaru; `resources/js/Layouts/MainLayout.vue` menampilkan bell, dropdown, serta aksi tandai dibaca.
 - **Verifikasi:** Test awal `php artisan test --filter=InAppNotificationsTest` -> gagal sesuai fase Red (tabel belum ada); setelah implementasi -> 3 passed (29 assertions). `php artisan test` -> 72 passed (1018 assertions). `npm run build` -> berhasil. `php vendor/bin/pint --test` dan `php vendor/bin/pint` -> passed. `php artisan migrate --path="database\migrations\2026_12_08_000420_create_notifications_table.php" --force --no-interaction` -> migration notifikasi berhasil; `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-08 — Fase 18: System Audit Log
+- **Tujuan:** Mencatat perubahan SLA dan langkah workflow oleh Petugas dengan aktor, uraian, serta nilai sebelum/sesudah; menyediakan halaman riwayat khusus Petugas.
+- **Perubahan:**
+  - `tests/Feature/SystemAuditLogTest.php` ditulis dan dijalankan lebih dahulu; fase Red terkonfirmasi karena tabel `system_audit_logs` dan route halaman belum tersedia. Test mencakup audit perubahan SLA/tambah/hapus, format JSON, akses Petugas, tampilan aktor/detail, dan sifat append-only.
+  - `database/migrations/2026_12_08_000421_create_system_audit_logs_table.php` menggunakan kolom `json` nullable dan FK user yang melindungi riwayat dari penghapusan akun.
+  - `app/Modules/System/Models/SystemAuditLog.php` menyediakan relasi Petugas, cast JSON, dan menolak perubahan/penghapusan entri.
+  - `app/Modules/Licensing/Actions/{UpdateWorkflowStepSlaAction,CreateWorkflowStepAction,DeleteWorkflowStepAction}.php` menulis audit secara transaksional; `SlaCalculatorService` dan workflow engine tidak diubah.
+  - `app/Http/Controllers/AdminAuditLogController.php`, `routes/web.php`, `resources/js/Pages/Admin/AuditLogs/Index.vue`, dan `resources/js/Layouts/MainLayout.vue` menyediakan daftar berhalaman dan menu khusus Mode Petugas.
+- **Verifikasi:** Test awal Red gagal karena tabel/route belum tersedia. Setelah implementasi, `php artisan test --filter=SystemAuditLogTest` -> 6 passed (46 assertions); `php artisan test` -> 78 passed (1058 assertions); `npm run build` -> berhasil; `php vendor/bin/pint` dan `php vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
