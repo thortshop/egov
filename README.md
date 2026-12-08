@@ -1,58 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EGOV - Simulator Pemerintahan Kabupaten
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![Vue 3](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org)
+![TDD Verified](https://img.shields.io/badge/TDD-Verified-2ea44f)
+![Status Open Source](https://img.shields.io/badge/Status-Open%20Source-blue)
 
-## About Laravel
+> **Simulator Kebijakan dan Birokrasi** untuk membantu akademisi, birokrat, dan pengembang mempelajari serta mengevaluasi alur layanan pemerintahan daerah melalui skenario yang dapat dikonfigurasi.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+EGOV menggunakan **Kabupaten Kuningan** sebagai daerah acuan, dengan **Peraturan Daerah Kabupaten Kuningan Nomor 6 Tahun 2024** sebagai rujukan struktur organisasi dan jabatan. EGOV adalah simulator pembelajaran—bukan sistem layanan publik operasional. Seluruh data yang digunakan harus fiktif atau sintetis; jangan memasukkan data pribadi warga yang sebenarnya.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Daftar Isi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [Fitur Unggulan](#fitur-unggulan)
+- [Teknologi](#teknologi)
+- [Persyaratan Sistem](#persyaratan-sistem)
+- [Instalasi Lokal](#instalasi-lokal)
+- [Akun Demo](#akun-demo)
+- [Arsitektur](#arsitektur)
+- [Ruang Lingkup dan Asumsi](#ruang-lingkup-dan-asumsi)
+- [Lisensi](#lisensi)
 
-## Learning Laravel
+## Fitur Unggulan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Time Travel Simulation** — majukan waktu simulasi untuk mempelajari dampak waktu terhadap SLA permohonan.
+- **Policy Simulator** — ubah SLA, tambahkan langkah, atau hapus langkah workflow. Perubahan konfigurasi digunakan oleh permohonan baru.
+- **Cross-OPD Workflow** — simulasikan alur Persetujuan Bangunan Gedung (PBG) lintas DPMPTSP, Dinas Pekerjaan Umum dan Tata Ruang (PUTR), serta Dinas Lingkungan Hidup.
+- **System Audit Log** — telusuri aktor, deskripsi perubahan, dan nilai sebelum/sesudah pada catatan audit yang append-only. Reset simulasi secara eksplisit juga menghapus data audit simulasi.
+- **RBAC berbasis peran dan jabatan** — akses warga dipisahkan dari akses petugas; alur petugas menggunakan OPD dan jabatan/eselon yang ditugaskan.
+- **Generator Data Historis** — buat 50 permohonan sintetis untuk kebutuhan demonstrasi dan analisis dashboard.
+- **In-App Notifications** — kirim notifikasi kepada warga atau petugas terkait pengajuan dan perubahan status permohonan.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Lapisan | Teknologi |
+| --- | --- |
+| Backend | Laravel 13, PHP |
+| Frontend dan bridge | Inertia.js, Vue 3 |
+| Styling | Tailwind CSS |
+| Database demo/lokal | SQLite |
+| Target database produksi | PostgreSQL |
+| Visualisasi | Chart.js |
 
-## Agentic Development
+## Persyaratan Sistem
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP **8.4 atau lebih baru**
+- Composer
+- Node.js dan npm
+- SQLite untuk menjalankan konfigurasi demo lokal
+
+## Instalasi Lokal
+
+Perintah berikut menyiapkan aplikasi lokal menggunakan SQLite dan data demo sintetis:
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/thortshop/egov.git
+cd egov
 
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+
+npm install
+php artisan migrate --seed
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Jalankan server aplikasi dan Vite di dua terminal terpisah:
 
-## Contributing
+```bash
+# Terminal 1
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Terminal 2
+npm run dev
+```
 
-## Code of Conduct
+Buka alamat aplikasi yang ditampilkan oleh `php artisan serve` di browser. Setelah masuk sebagai petugas, gunakan fitur generator pada simulator untuk membuat data historis sintetis.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Akun Demo
 
-## Security Vulnerabilities
+Seluruh akun demo menggunakan kata sandi `password`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Peran | Email | Kata sandi |
+| --- | --- | --- |
+| Warga | `warga@egov.test` | `password` |
+| Petugas DPMPTSP | `petugas@egov.test` | `password` |
+| Petugas PUPR | `pupr@egov.test` | `password` |
 
-## License
+Akun dan kata sandi ini hanya untuk demo lokal. **Jangan gunakan kredensial bawaan di lingkungan publik atau produksi.**
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Arsitektur
+
+EGOV menerapkan pendekatan **Modular Monolith** di atas Laravel. Domain utama dipisahkan di bawah `app/Modules/`, termasuk organisasi, kependudukan sintetis, perizinan, dan sistem. Pendekatan ini menjaga batas domain tetap jelas tanpa menambah beban operasional microservices—sesuai untuk lingkungan pemerintah daerah dengan kapasitas SDM dan infrastruktur yang terbatas.
+
+## Ruang Lingkup dan Asumsi
+
+- EGOV ditujukan untuk pembelajaran, simulasi, dan analisis kebijakan; bukan untuk memproses layanan publik atau data kependudukan nyata.
+- Struktur organisasi dan jabatan merujuk pada Perda Kabupaten Kuningan Nomor 6 Tahun 2024.
+- Rincian layanan, persyaratan, workflow, dan SLA contoh merupakan **asumsi simulasi** apabila SOP sumber belum tersedia. Sesuaikan dengan dokumen resmi sebelum memakai skenario sebagai bahan analisis kebijakan.
+- PostgreSQL merupakan target database produksi dalam rancangan ekosistem. README ini tidak menyatakan bahwa aplikasi telah menjalani sertifikasi atau siap digunakan untuk operasional pemerintahan.
+
+## Lisensi
+
+**MIT License / TBD** — status lisensi final masih perlu ditetapkan. Sampai file lisensi resmi diterbitkan, jangan menganggap distribusi repositori ini telah memperoleh lisensi MIT.
