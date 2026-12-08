@@ -27,6 +27,11 @@ const navItems = computed(() => {
             match: (url) => url.startsWith('/admin/applications'),
         });
         items.push({
+            label: 'Pusat Kendali',
+            href: '/admin/simulator',
+            match: (url) => url.startsWith('/admin/simulator'),
+        });
+        items.push({
             label: 'Pengaturan Alur',
             href: '/admin/workflows',
             match: (url) => url.startsWith('/admin/workflows'),

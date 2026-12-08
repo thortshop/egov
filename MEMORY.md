@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 18 Selesai — System Audit Log (Pelacakan Aktivitas Birokrat)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, serta audit perubahan konfigurasi telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, serta Feature Tests di `tests/Feature/`.
+- **Fase:** Fase 19 Selesai — Simulator Control & Reset Panel (Pusat Kendali Simulasi)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, audit perubahan konfigurasi, dan reset simulasi telah selesai dan teruji.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -267,3 +267,15 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 - **Verifikasi:** Test awal Red gagal karena tabel/route belum tersedia. Setelah implementasi, `php artisan test --filter=SystemAuditLogTest` -> 6 passed (46 assertions); `php artisan test` -> 78 passed (1058 assertions); `npm run build` -> berhasil; `php vendor/bin/pint` dan `php vendor/bin/pint --test` -> passed; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-08 — Fase 19: Simulator Control & Reset Panel
+- **Tujuan:** Membuat Pusat Kendali Simulasi bagi Petugas untuk melihat waktu dan jumlah pengajuan, serta mereset data simulasi, waktu, dan konfigurasi SLA/workflow.
+- **Perubahan:**
+  - `tests/Feature/SimulatorControlTest.php` ditulis lebih dahulu; fase Red terkonfirmasi karena endpoint reset dan halaman kendali belum tersedia. Test mencakup penghapusan data aplikasi/dokumen/log/notifikasi/audit, reset waktu, konfigurasi default, perlindungan data master, validasi teks konfirmasi, akses halaman, dan props Inertia.
+  - `app/Modules/System/Actions/ResetSimulationAction.php` menghapus data simulasi dalam transaksi, membangun ulang konfigurasi layanan/workflow dari `LicensingSeeder`, dan menghapus session Time Travel setelah transaksi berhasil.
+  - `app/Http/Controllers/SimulatorControlController.php` serta `routes/web.php` menyediakan halaman `/admin/simulator` dan endpoint `POST /simulator/reset` khusus Petugas.
+  - `resources/js/Pages/Admin/Simulator/Index.vue` menampilkan waktu dan jumlah pengajuan, serta alur konfirmasi berlapis yang mengharuskan Petugas mengetik `RESET`.
+  - `resources/js/Layouts/MainLayout.vue` menambahkan menu Pusat Kendali di atas Pengaturan Alur; seluruh data master users/organizations/positions/citizens dipertahankan.
+- **Verifikasi:** Test awal `php artisan test --filter=SimulatorControlTest` -> 2 gagal dengan 404 (fase Red). Setelah implementasi, test terarah -> 3 passed (31 assertions); `php artisan test` -> 81 passed (1102 assertions); `php vendor/bin/pint` -> passed; `npm run build` -> berhasil (terdapat peringatan chunk JavaScript lebih dari 500 kB); `git diff --check` -> bersih.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu penetapan fase berikutnya melalui Handshake.

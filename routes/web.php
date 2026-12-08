@@ -12,6 +12,7 @@ use App\Http\Controllers\LicensingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\SimulationReportController;
+use App\Http\Controllers\SimulatorControlController;
 use App\Http\Controllers\SimulatorDataGeneratorController;
 use App\Http\Controllers\SimulatorTimeTravelController;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +62,12 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'petugas'])->group(function () {
+    Route::get('/admin/simulator', [SimulatorControlController::class, 'index'])
+        ->name('admin.simulator.index');
+
+    Route::post('/simulator/reset', [SimulatorControlController::class, 'reset'])
+        ->name('simulator.reset');
+
     Route::get('/reports/simulation', [SimulationReportController::class, 'index'])
         ->name('reports.simulation');
 
