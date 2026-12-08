@@ -19,6 +19,8 @@ use App\Http\Controllers\SimulatorControlController;
 use App\Http\Controllers\SimulatorDataGeneratorController;
 use App\Http\Controllers\SimulatorTimeTravelController;
 use App\Http\Controllers\VendorProcurementController;
+use App\Modules\Complaint\Http\Controllers\AdminComplaintController;
+use App\Modules\Complaint\Http\Controllers\CitizenComplaintController;
 use App\Modules\DataHub\Http\Controllers\AdminDatasetController;
 use App\Modules\DataHub\Http\Controllers\OpdDatasetController;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +64,12 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/citizen/taxes', [CitizenTaxController::class, 'index'])
         ->name('citizen.taxes.index');
+
+    Route::get('/citizen/complaints', [CitizenComplaintController::class, 'index'])
+        ->name('citizen.complaints.index');
+
+    Route::post('/citizen/complaints', [CitizenComplaintController::class, 'store'])
+        ->name('citizen.complaints.store');
 
     Route::post('/citizen/taxes/{id}/pay', [CitizenTaxController::class, 'pay'])
         ->whereNumber('id')
@@ -139,6 +147,13 @@ Route::middleware(['auth', 'petugas'])->group(function () {
 
     Route::get('/admin/taxes', [AdminTaxController::class, 'index'])
         ->name('admin.taxes.index');
+
+    Route::get('/admin/complaints', [AdminComplaintController::class, 'index'])
+        ->name('admin.complaints.index');
+
+    Route::post('/admin/complaints/{id}/respond', [AdminComplaintController::class, 'respond'])
+        ->whereUuid('id')
+        ->name('admin.complaints.respond');
 
     Route::post('/admin/taxes/bills', [AdminTaxController::class, 'store'])
         ->name('admin.taxes.bills.store');

@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             VendorSeeder::class,
             LicensingSeeder::class,
+            ComplaintSeeder::class,
             ProcurementSeeder::class,
             TaxSeeder::class,
             DatasetSeeder::class,

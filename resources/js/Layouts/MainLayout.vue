@@ -25,6 +25,11 @@ const navItems = computed(() => {
 
     if (isPetugas.value) {
         items.push({
+            label: 'Pengaduan Masyarakat',
+            href: '/admin/complaints',
+            match: (url) => url.startsWith('/admin/complaints'),
+        });
+        items.push({
             label: 'Satu Data (Statistik)',
             href: isDataHubAdmin.value ? '/admin/datasets' : '/opd/datasets',
             match: (url) => url.startsWith('/admin/datasets') || url.startsWith('/opd/datasets'),
@@ -87,6 +92,11 @@ const navItems = computed(() => {
             label: 'Pajak Daerah',
             href: '/citizen/taxes',
             match: (url) => url.startsWith('/citizen/taxes'),
+        });
+        items.push({
+            label: 'Pengaduan Masyarakat',
+            href: '/citizen/complaints',
+            match: (url) => url.startsWith('/citizen/complaints'),
         });
     }
 
