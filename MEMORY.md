@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 19 Selesai — Simulator Control & Reset Panel (Pusat Kendali Simulasi)
+- **Fase:** Fase 20 — Konfigurasi Docker dan panduan deployment telah dibuat; build image belum diverifikasi karena Docker CLI tidak tersedia.
 - **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, audit perubahan konfigurasi, dan reset simulasi telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, serta Feature Tests di `tests/Feature/`.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, konfigurasi Docker multi-stage dan Compose, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -23,7 +23,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 3. Langkah Berikutnya
 
-- **Prioritas Utama:** Menunggu penetapan fase berikutnya melalui Handshake.
+- **Prioritas Utama:** Jalankan `docker compose config` dan build image Fase 20 setelah Docker Engine dan plugin Compose tersedia; lakukan smoke test container, Nginx, serta volume SQLite dan upload.
 
 ---
 
@@ -279,3 +279,13 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 - **Verifikasi:** Test awal `php artisan test --filter=SimulatorControlTest` -> 2 gagal dengan 404 (fase Red). Setelah implementasi, test terarah -> 3 passed (31 assertions); `php artisan test` -> 81 passed (1102 assertions); `php vendor/bin/pint` -> passed; `npm run build` -> berhasil (terdapat peringatan chunk JavaScript lebih dari 500 kB); `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu penetapan fase berikutnya melalui Handshake.
+
+### Sesi 2026-12-08 — Fase 20: Dockerization & Deployment Readiness
+- **Tujuan:** Menyediakan image Docker multi-stage, layanan Compose PHP-FPM/Nginx dengan SQLite default dan PostgreSQL opsional, serta panduan deployment VPS/data center.
+- **Perubahan:**
+  - Menambahkan `Dockerfile` dengan build aset Node, PHP-FPM 8.4 (dapat dipilih 8.3), ekstensi SQLite/PostgreSQL, Composer, dan user runtime `www-data`.
+  - Menambahkan `docker-compose.yml`, `.dockerignore`, serta konfigurasi Nginx non-root di `docker/nginx/default.conf`; named volumes menyimpan database SQLite dan unggahan.
+  - Memperbarui `.env.example` dan `README.md` dengan konfigurasi database Docker, petunjuk local SQLite, langkah key/migrasi, serta opsi PostgreSQL.
+- **Verifikasi:** `php artisan test` -> 81 passed (1098 assertions); `npm run build` -> berhasil (peringatan chunk JavaScript lebih dari 500 kB); `vendor/bin/pint --test` -> passed; parsing YAML dan pemeriksaan statis layanan/volume/port -> passed; `git diff --check` -> bersih. Build image dan validasi Docker Compose tidak dapat dijalankan karena perintah `docker` tidak tersedia pada lingkungan ini.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Konfigurasi dan dokumentasi selesai; validasi runtime Docker masih perlu dilakukan setelah Docker tersedia.

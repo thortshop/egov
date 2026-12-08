@@ -15,6 +15,7 @@ EGOV menggunakan **Kabupaten Kuningan** sebagai daerah acuan, dengan **Peraturan
 - [Teknologi](#teknologi)
 - [Persyaratan Sistem](#persyaratan-sistem)
 - [Instalasi Lokal](#instalasi-lokal)
+- [Deployment via Docker](#deployment-via-docker)
 - [Akun Demo](#akun-demo)
 - [Arsitektur](#arsitektur)
 - [Ruang Lingkup dan Asumsi](#ruang-lingkup-dan-asumsi)
@@ -52,6 +53,8 @@ EGOV menggunakan **Kabupaten Kuningan** sebagai daerah acuan, dengan **Peraturan
 
 Perintah berikut menyiapkan aplikasi lokal menggunakan SQLite dan data demo sintetis:
 
+Sebelum migrasi lokal, ubah `DB_DATABASE` di `.env` menjadi `database/database.sqlite` (nilai contoh diarahkan ke volume Docker).
+
 ```bash
 git clone https://github.com/thortshop/egov.git
 cd egov
@@ -78,6 +81,42 @@ npm run dev
 ```
 
 Buka alamat aplikasi yang ditampilkan oleh `php artisan serve` di browser. Setelah masuk sebagai petugas, gunakan fitur generator pada simulator untuk membuat data historis sintetis.
+
+## Deployment via Docker
+
+Docker Compose menjalankan PHP-FPM, Nginx, dan SQLite persisten secara default. PHP-FPM berjalan sebagai `www-data`, Nginx berjalan sebagai user non-root, dan port 80 host diteruskan ke Nginx. Build menggunakan PHP 8.4; versi 8.3 dapat dipilih dengan `PHP_VERSION=8.3` di file `.env`.
+
+EGOV adalah simulator pembelajaran, bukan aplikasi layanan publik operasional. Gunakan hanya data sintetis dan jangan memasukkan data pribadi nyata. Untuk server VPS Debian/Ubuntu atau lingkungan pusat data, siapkan Docker Engine dan plugin Docker Compose, lalu dari direktori proyek jalankan:
+
+```bash
+cp .env.example .env
+```
+
+Atur `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL` ke alamat server pada `.env`. Buat kunci aplikasi dengan perintah berikut, lalu salin hasilnya ke nilai `APP_KEY` di `.env`:
+
+```bash
+docker compose run --rm app php artisan key:generate --show
+```
+
+Bangun dan jalankan layanan, lalu siapkan skema dan data simulasi:
+
+```bash
+docker compose up -d --build
+docker compose exec app php artisan migrate --seed --force
+```
+
+Aplikasi tersedia di `http://<alamat-server>/`. SQLite dan berkas unggahan disimpan di named volume `sqlite-data` dan `storage-data`, sehingga datanya bertahan saat container dibuat ulang. Gunakan HTTPS melalui reverse proxy yang dikelola terpisah sebelum mengekspos server ke jaringan publik; jangan gunakan akun demo bawaan di lingkungan publik.
+Perintah `--seed` membuat akun demo berkata sandi `password`; jangan buka instance ke publik sebelum akun tersebut diganti atau dinonaktifkan.
+
+PostgreSQL tersedia sebagai opsi, bukan layanan default. Isi kredensial PostgreSQL yang kuat di `.env` (`DB_CONNECTION=pgsql`, `DB_HOST=db`, `DB_PORT=5432`, `DB_DATABASE=egov`, `DB_USERNAME=egov`, serta nilai sama untuk `DB_PASSWORD` dan `POSTGRES_PASSWORD`; `POSTGRES_DB` dan `POSTGRES_USER` dapat tetap `egov`), lalu jalankan:
+
+```bash
+docker compose --profile postgres up -d --build
+until docker compose --profile postgres exec -T db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'; do sleep 2; done
+docker compose exec app php artisan migrate --seed --force
+```
+
+Jangan berpindah database dengan volume SQLite yang sudah berisi data sebagai pengganti backup atau migrasi data yang terencana.
 
 ## Akun Demo
 
