@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminApplicationController;
 use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminDocumentController;
+use App\Http\Controllers\AdminProcurementController;
 use App\Http\Controllers\AdminWorkflowController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AuthController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\SimulationReportController;
 use App\Http\Controllers\SimulatorControlController;
 use App\Http\Controllers\SimulatorDataGeneratorController;
 use App\Http\Controllers\SimulatorTimeTravelController;
+use App\Http\Controllers\VendorProcurementController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -59,6 +61,14 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/applications', [ApplicationController::class, 'store'])
         ->name('applications.store');
+
+    Route::middleware('vendor')->group(function () {
+        Route::get('/vendor/procurements', [VendorProcurementController::class, 'index'])
+            ->name('vendor.procurements.index');
+
+        Route::post('/vendor/procurements/{package}/bids', [VendorProcurementController::class, 'submitBid'])
+            ->name('vendor.procurements.bids.store');
+    });
 });
 
 Route::middleware(['auth', 'petugas'])->group(function () {
@@ -91,6 +101,18 @@ Route::middleware(['auth', 'petugas'])->group(function () {
 
     Route::get('/admin/audit-logs', [AdminAuditLogController::class, 'index'])
         ->name('admin.audit-logs.index');
+
+    Route::get('/admin/procurements', [AdminProcurementController::class, 'index'])
+        ->name('admin.procurements.index');
+
+    Route::post('/admin/procurements', [AdminProcurementController::class, 'store'])
+        ->name('admin.procurements.store');
+
+    Route::patch('/admin/procurements/{package}/status', [AdminProcurementController::class, 'updateStatus'])
+        ->name('admin.procurements.status.update');
+
+    Route::patch('/admin/procurements/{package}/specifications', [AdminProcurementController::class, 'updateSpecifications'])
+        ->name('admin.procurements.specifications.update');
 
     Route::patch('/admin/workflows/{workflowStep}/sla', [AdminWorkflowController::class, 'updateSla'])
         ->name('admin.workflows.sla.update');

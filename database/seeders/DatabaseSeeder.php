@@ -19,7 +19,9 @@ class DatabaseSeeder extends Seeder
             PositionSeeder::class,
             CitizenSeeder::class,
             UserSeeder::class,
+            VendorSeeder::class,
             LicensingSeeder::class,
+            ProcurementSeeder::class,
         ]);
     }
 }

@@ -6,6 +6,7 @@ const page = usePage();
 const currentUrl = computed(() => page.url);
 const user = computed(() => page.props.auth?.user ?? null);
 const isPetugas = computed(() => user.value?.is_petugas === true);
+const isVendor = computed(() => user.value?.is_vendor === true);
 const notifications = computed(() => page.props.notifications ?? { unread_count: 0, latest: [] });
 const notificationsOpen = ref(false);
 const simulationDate = computed(() => page.props.simulationDate);
@@ -27,6 +28,11 @@ const navItems = computed(() => {
             match: (url) => url.startsWith('/admin/applications'),
         });
         items.push({
+            label: 'Pengadaan Barang',
+            href: '/admin/procurements',
+            match: (url) => url.startsWith('/admin/procurements'),
+        });
+        items.push({
             label: 'Pusat Kendali',
             href: '/admin/simulator',
             match: (url) => url.startsWith('/admin/simulator'),
@@ -45,6 +51,12 @@ const navItems = computed(() => {
             label: 'Laporan Simulasi',
             href: '/reports/simulation',
             match: (url) => url.startsWith('/reports/simulation'),
+        });
+    } else if (isVendor.value) {
+        items.push({
+            label: 'Pengadaan Barang',
+            href: '/vendor/procurements',
+            match: (url) => url.startsWith('/vendor/procurements'),
         });
     } else if (user.value) {
         items.push({

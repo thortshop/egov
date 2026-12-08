@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'position_title' => $user->position?->title,
                     'is_petugas' => $user->position_id !== null,
+                    'is_vendor' => $user->vendor !== null,
                 ] : null,
             ],
             'notifications' => fn (): array => [

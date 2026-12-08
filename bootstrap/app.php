@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserIsPetugas;
+use App\Http\Middleware\EnsureUserIsVendor;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->alias([
             'petugas' => EnsureUserIsPetugas::class,
+            'vendor' => EnsureUserIsVendor::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

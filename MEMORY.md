@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 20 — Konfigurasi Docker dan panduan deployment telah dibuat; build image belum diverifikasi karena Docker CLI tidak tersedia.
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, audit perubahan konfigurasi, dan reset simulasi telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, konfigurasi Docker multi-stage dan Compose, lisensi MIT, workflow GitHub Actions CI, serta Feature Tests di `tests/Feature/`.
+- **Fase:** Fase 22 — Modul Pengadaan Barang dan Jasa (PBJ) selesai; validasi runtime Docker dari Fase 20 masih belum dilakukan karena Docker CLI tidak tersedia.
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, `app/Modules/System/`, dan `app/Modules/Procurement/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC vendor/petugas, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, audit perubahan konfigurasi/pengadaan, dan reset simulasi telah selesai dan teruji.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, `app/Modules/System/`, dan `app/Modules/Procurement/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, konfigurasi Docker multi-stage dan Compose, lisensi MIT, workflow GitHub Actions CI, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -17,7 +17,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 - **Tujuan:** Simulator pemerintahan kabupaten (bukan produksi, bukan satelit Thortech).
 - **Acuan Regulasi:** Kabupaten Kuningan — Perda No. 6 Tahun 2024.
 - **Arsitektur:** Laravel 13+ Modular Monolith (`app/Modules/`), PHP 8.4+ (target VPS; lokal saat ini PHP 8.3), Inertia, Vue 3, Filament, SQLite (demo) / PostgreSQL (produksi).
-- **Wajib Invariant:** Data fiktif tanpa NIK asli, keterlacakan `legal_basis` & `source_document` (atau `is_assumption`), konfigurasi tidak hardcode, API-first, event log audit trail, portabilitas SQLite/PostgreSQL.
+- **Wajib Invariant:** Data fiktif tanpa NIK asli, keterlacakan `legal_basis` & `source_document` (atau `is_assumption` beserta penjelasan), konfigurasi tidak hardcode, API-first, event log audit trail, portabilitas SQLite/PostgreSQL. Ketentuan simulasi PBJ yang belum diverifikasi pasal per pasal ditandai sebagai asumsi.
 
 ---
 
@@ -299,3 +299,15 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 - **Verifikasi:** `php artisan test` -> 81 passed (1093 assertions); `npm run build` -> berhasil (peringatan chunk JavaScript lebih dari 500 kB); `.\vendor\bin\pint --test` -> passed; `git diff --check` -> bersih. Workflow akan berjalan di GitHub pada push atau pull request berikutnya ke `main`.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Lisensi dan konfigurasi CI selesai; hasil eksekusi workflow GitHub menunggu push/pull request ke `main`.
+
+### Sesi 2026-12-08 — Fase 22: Modul Pengadaan Barang dan Jasa
+- **Tujuan:** Membangun siklus tender, akun vendor, validasi anggaran/penawaran, audit perubahan spesifikasi, seeder, serta UI PPK dan vendor dengan TDD.
+- **Perubahan:**
+  - Menulis `tests/Feature/ProcurementModuleTest.php` terlebih dahulu dan mengonfirmasi fase Red sebelum implementasi; tes mencakup validasi HPS, bid di atas/sama dengan HPS, identitas vendor, transisi status, pemenang valid, audit anomali dan flag pada bid.
+  - Menambahkan `app/Modules/Procurement/` (model `Vendor`, `ProcurementPackage`, `ProcurementBid`; enum status; actions transaksi untuk paket, penawaran, perubahan spesifikasi, dan transisi status), serta migrasi portabel `database/migrations/2026_12_08_000422_create_procurement_tables.php`.
+  - Menambahkan `VendorSeeder` dan `ProcurementSeeder`, pengaitan akun ke vendor, middleware portal vendor, rute/controllers, props autentikasi Inertia, serta menu “Pengadaan Barang”.
+  - Menambahkan tabel paket/penawaran PPK dan tabel tender terbuka vendor di `resources/js/Pages/Admin/Procurements/Index.vue` dan `resources/js/Pages/Vendor/Procurements/Index.vue`.
+  - Aturan siklus/status, validasi harga, serta indikator perubahan spesifikasi diberi catatan asumsi simulasi. Referensi LKPP No. 2 Tahun 2026 dicatat sebagai peraturan Katalog Elektronik, bukan sebagai dasar transisi tender; flag adalah indikator anomali, bukan kesimpulan fraud.
+- **Verifikasi:** Fase Red awal gagal pada route/seeder yang belum tersedia. Setelah implementasi: `php artisan test tests/Feature/ProcurementModuleTest.php` -> 9 passed (101 assertions); `php artisan test` -> 90 passed (1199 assertions); `.\vendor\bin\pint` -> passed; `npm run build` -> berhasil dengan peringatan ukuran chunk JavaScript >500 kB; `git diff --check` -> bersih. Pengujian memakai SQLite `:memory:` dari `phpunit.xml`.
+- **Referensi/Commit:** Judul regulasi diperiksa di [peraturan.go.id Perpres No. 46 Tahun 2025](https://peraturan.go.id/id/perpres-no-46-tahun-2025) dan [peraturan.go.id Peraturan LKPP No. 2 Tahun 2026](https://peraturan.go.id/id/peraturan-lkpp-no-2-tahun-2026); belum ada commit.
+- **Status:** Selesai. Langkah berikutnya tetap verifikasi Docker Fase 20 setelah Docker Engine dan Compose tersedia.
