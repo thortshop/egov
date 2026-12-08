@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CitizenApplicationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LicensingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\SimulationReportController;
 use App\Http\Controllers\SimulatorDataGeneratorController;
@@ -44,6 +45,10 @@ Route::get('/licensing', [LicensingController::class, 'index'])
     ->name('licensing.index');
 
 Route::middleware('auth')->group(function () {
+    Route::post('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead'])
+        ->whereUuid('id')
+        ->name('notifications.mark-as-read');
+
     Route::get('/my-applications', [CitizenApplicationController::class, 'index'])
         ->name('my-applications.index');
 

@@ -48,6 +48,22 @@ class HandleInertiaRequests extends Middleware
                     'is_petugas' => $user->position_id !== null,
                 ] : null,
             ],
+            'notifications' => fn (): array => [
+                'unread_count' => $user?->unreadNotifications()->count() ?? 0,
+                'latest' => $user
+                    ? $user->notifications()
+                        ->latest()
+                        ->limit(10)
+                        ->get()
+                        ->map(static fn ($notification): array => [
+                            'id' => $notification->id,
+                            'data' => $notification->data,
+                            'read_at' => $notification->read_at?->toIso8601String(),
+                            'created_at' => $notification->created_at?->diffForHumans(),
+                        ])
+                        ->all()
+                    : [],
+            ],
             'simulationDate' => fn (): array => app(SimulatorClock::class)->payload(),
             'flash' => [
                 'success' => $request->session()->get('success'),

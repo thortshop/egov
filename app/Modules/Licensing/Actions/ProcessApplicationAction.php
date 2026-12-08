@@ -2,11 +2,13 @@
 
 namespace App\Modules\Licensing\Actions;
 
+use App\Models\User;
 use App\Modules\Licensing\Enums\ApplicationAction;
 use App\Modules\Licensing\Enums\ApplicationStatus;
 use App\Modules\Licensing\Models\Application;
 use App\Modules\Licensing\Models\ApplicationLog;
 use App\Modules\Organization\Models\Position;
+use App\Notifications\ApplicationStatusUpdated;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -51,7 +53,16 @@ class ProcessApplicationAction
                 'notes' => $notes ?: ($action === ApplicationAction::APPROVE ? 'Permohonan Disetujui' : 'Permohonan Ditolak'),
             ]);
 
-            return $application->refresh();
+            $application = $application->refresh();
+
+            User::query()
+                ->where('nik', $application->nik)
+                ->get()
+                ->each(static fn (User $applicant) => $applicant->notify(
+                    new ApplicationStatusUpdated($application),
+                ));
+
+            return $application;
         });
     }
 

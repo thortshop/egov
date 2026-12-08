@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 16 Selesai — OPD Task Scoping (Pembatasan Tugas Sesuai Dinas)
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, serta pembatasan tugas dashboard berdasarkan OPD aktif telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), serta Feature Tests di `tests/Feature/`.
+- **Fase:** Fase 17 Selesai — In-App Notifications (Sistem Notifikasi)
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, serta notifikasi in-app telah selesai dan teruji.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, dan `app/Modules/Population/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -241,5 +241,17 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - `resources/js/Pages/Admin/Applications/Index.vue` menampilkan OPD dan toggle “Tugas OPD Saya” / “Semua Tugas”; aksi lintas-OPD tidak ditampilkan.
   - `tests/Feature/AdminApplicationActionTest.php`, `tests/Feature/CitizenValidationTest.php`, `tests/Feature/SlaTrackerTest.php`, dan `tests/TestCase.php` menguji scoping, akses aksi, serta menyesuaikan fixture dashboard.
 - **Verifikasi:** Test awal merah karena akun `pupr@egov.test` belum tersedia; setelah implementasi, `php artisan test` -> 69 passed (994 assertions); `npm run build` -> berhasil; `php vendor\bin\pint --test` -> passed.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.
+
+### Sesi 2026-12-08 — Fase 17: In-App Notifications
+- **Tujuan:** Menyediakan notifikasi database Laravel untuk pengajuan dan perubahan status izin, daftar notifikasi di UI, unread count, serta endpoint tandai dibaca.
+- **Perubahan:**
+  - `tests/Feature/InAppNotificationsTest.php` ditulis lebih dahulu; fase Red terkonfirmasi karena tabel `notifications` belum ada. Test mencakup penerima OPD yang tepat, warga pemohon, status disetujui/ditolak, shared props, serta penolakan akses notifikasi pengguna lain.
+  - `database/migrations/2026_12_08_000420_create_notifications_table.php` dibuat dengan `php artisan notifications:table` dan diterapkan hanya dengan `php artisan migrate --path=...`; skema lain tidak diubah.
+  - `app/Notifications/NewApplicationSubmitted.php` dan `app/Notifications/ApplicationStatusUpdated.php` menggunakan kanal database; kedua action Licensing mengirim notifikasi berdasarkan OPD langkah aktif dan NIK akun pemohon.
+  - `app/Http/Controllers/NotificationController.php` dan `routes/web.php` menyediakan endpoint terautentikasi yang membatasi update pada notifikasi milik user.
+  - `app/Http/Middleware/HandleInertiaRequests.php` membagikan unread count dan 10 notifikasi terbaru; `resources/js/Layouts/MainLayout.vue` menampilkan bell, dropdown, serta aksi tandai dibaca.
+- **Verifikasi:** Test awal `php artisan test --filter=InAppNotificationsTest` -> gagal sesuai fase Red (tabel belum ada); setelah implementasi -> 3 passed (29 assertions). `php artisan test` -> 72 passed (1018 assertions). `npm run build` -> berhasil. `php vendor/bin/pint --test` dan `php vendor/bin/pint` -> passed. `php artisan migrate --path="database\migrations\2026_12_08_000420_create_notifications_table.php" --force --no-interaction` -> migration notifikasi berhasil; `git diff --check` -> bersih.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Menunggu persetujuan Handshake untuk fase berikutnya.

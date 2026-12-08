@@ -1,11 +1,13 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 const page = usePage();
 const currentUrl = computed(() => page.url);
 const user = computed(() => page.props.auth?.user ?? null);
 const isPetugas = computed(() => user.value?.is_petugas === true);
+const notifications = computed(() => page.props.notifications ?? { unread_count: 0, latest: [] });
+const notificationsOpen = ref(false);
 const simulationDate = computed(() => page.props.simulationDate);
 const flashSuccess = computed(() => page.props.flash?.success);
 const flashError = computed(() => page.props.flash?.error);
@@ -57,6 +59,12 @@ function advanceTime(payload) {
 function logout() {
     router.post('/logout');
 }
+
+function markNotificationAsRead(id) {
+    router.post(`/notifications/${id}/mark-as-read`, {}, {
+        preserveScroll: true,
+    });
+}
 </script>
 
 <template>
@@ -95,6 +103,77 @@ function logout() {
                             {{ item.label }}
                         </Link>
                     </nav>
+
+                    <div v-if="user" class="relative">
+                        <button
+                            type="button"
+                            class="relative rounded-lg border border-slate-300 p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                            aria-label="Notifikasi"
+                            :aria-expanded="notificationsOpen"
+                            @click="notificationsOpen = !notificationsOpen"
+                        >
+                            <svg
+                                aria-hidden="true"
+                                class="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9a6 6 0 0 0-12 0v.75a8.967 8.967 0 0 1-2.31 6.022 23.848 23.848 0 0 0 5.453 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"
+                                />
+                            </svg>
+                            <span
+                                v-if="notifications.unread_count > 0"
+                                class="absolute -right-1 -top-1 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white"
+                            >
+                                {{ notifications.unread_count > 99 ? '99+' : notifications.unread_count }}
+                            </span>
+                        </button>
+
+                        <div
+                            v-if="notificationsOpen"
+                            class="absolute right-0 z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+                        >
+                            <div class="border-b border-slate-100 px-4 py-3">
+                                <h2 class="text-sm font-semibold text-slate-900">Notifikasi</h2>
+                            </div>
+                            <ul v-if="notifications.latest.length" class="max-h-96 overflow-y-auto">
+                                <li
+                                    v-for="notification in notifications.latest"
+                                    :key="notification.id"
+                                    class="border-b border-slate-100 last:border-b-0"
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-slate-50"
+                                        @click="markNotificationAsRead(notification.id)"
+                                    >
+                                        <span
+                                            :class="[
+                                                'mt-1.5 h-2 w-2 shrink-0 rounded-full',
+                                                notification.read_at ? 'bg-slate-200' : 'bg-emerald-600',
+                                            ]"
+                                        />
+                                        <span class="min-w-0">
+                                            <span class="block text-xs leading-5 text-slate-800">
+                                                {{ notification.data.message }}
+                                            </span>
+                                            <span class="mt-1 block text-[11px] text-slate-500">
+                                                {{ notification.created_at }}
+                                            </span>
+                                        </span>
+                                    </button>
+                                </li>
+                            </ul>
+                            <p v-else class="px-4 py-6 text-center text-xs text-slate-500">
+                                Belum ada notifikasi.
+                            </p>
+                        </div>
+                    </div>
 
                     <div v-if="user" class="flex items-center gap-3 border-l border-slate-200 pl-3">
                         <div class="text-right">

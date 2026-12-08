@@ -2,6 +2,7 @@
 
 namespace App\Modules\Licensing\Actions;
 
+use App\Models\User;
 use App\Modules\Licensing\Enums\ApplicationAction;
 use App\Modules\Licensing\Enums\ApplicationStatus;
 use App\Modules\Licensing\Models\Application;
@@ -10,6 +11,7 @@ use App\Modules\Licensing\Models\ApplicationLog;
 use App\Modules\Licensing\Models\Service;
 use App\Modules\Organization\Models\Position;
 use App\Modules\Population\Models\Citizen;
+use App\Notifications\NewApplicationSubmitted;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -79,6 +81,16 @@ class SubmitApplicationAction
                     'file_path' => $path,
                 ]);
             }
+
+            User::query()
+                ->whereHas('position', static fn ($query) => $query->where(
+                    'organization_id',
+                    $initialStep->organization_id,
+                ))
+                ->get()
+                ->each(static fn (User $officer) => $officer->notify(
+                    new NewApplicationSubmitted($application),
+                ));
 
             return $application;
         });
