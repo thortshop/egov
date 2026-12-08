@@ -6,9 +6,9 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 ## 1. Status Saat Ini
 
-- **Fase:** Fase 23 — Tax & Revenue Simulator (PBB-P2) selesai; validasi runtime Docker dari Fase 20 masih belum dilakukan karena Docker CLI tidak tersedia.
-- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, `app/Modules/System/`, `app/Modules/Procurement/`, dan `app/Modules/Tax/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC vendor/petugas/Bapenda, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, audit perubahan konfigurasi/pengadaan/pajak, dan reset simulasi telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, `app/Modules/System/`, `app/Modules/Procurement/`, dan `app/Modules/Tax/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, konfigurasi Docker multi-stage dan Compose, lisensi MIT, workflow GitHub Actions CI, serta Feature Tests di `tests/Feature/`.
+- **Fase:** Fase 24 — Modul Satu Data (Data Hub / Statistik) selesai; Fase 23 — Tax & Revenue Simulator (PBB-P2) juga selesai. Validasi runtime Docker dari Fase 20 masih belum dilakukan karena Docker CLI tidak tersedia.
+- **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, `app/Modules/System/`, `app/Modules/Procurement/`, `app/Modules/Tax/`, dan `app/Modules/DataHub/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC vendor/petugas/Bapenda/Walidata, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, audit perubahan konfigurasi/pengadaan/pajak/dataset, dan reset simulasi telah selesai dan teruji.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, `app/Modules/System/`, `app/Modules/Procurement/`, `app/Modules/Tax/`, dan `app/Modules/DataHub/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, konfigurasi Docker multi-stage dan Compose, lisensi MIT, workflow GitHub Actions CI, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -17,7 +17,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 - **Tujuan:** Simulator pemerintahan kabupaten (bukan produksi, bukan satelit Thortech).
 - **Acuan Regulasi:** Kabupaten Kuningan — Perda No. 6 Tahun 2024.
 - **Arsitektur:** Laravel 13+ Modular Monolith (`app/Modules/`), PHP 8.4+ (target VPS; lokal saat ini PHP 8.3), Inertia, Vue 3, Filament, SQLite (demo) / PostgreSQL (produksi).
-- **Wajib Invariant:** Data fiktif tanpa NIK asli, keterlacakan `legal_basis` & `source_document` (atau `is_assumption` beserta penjelasan), konfigurasi tidak hardcode, API-first, event log audit trail, portabilitas SQLite/PostgreSQL. Ketentuan simulasi PBJ dan detail teknis tagihan PBB-P2 yang belum ditetapkan eksplisit ditandai sebagai asumsi.
+- **Wajib Invariant:** Data fiktif tanpa NIK asli, keterlacakan `legal_basis` & `source_document` (atau `is_assumption` beserta penjelasan), konfigurasi tidak hardcode, API-first, event log audit trail, portabilitas SQLite/PostgreSQL. Ketentuan simulasi PBJ, detail teknis tagihan PBB-P2, serta alur/status dan SLA dataset (batas tahunan diasumsikan akhir Desember) yang belum ditetapkan eksplisit ditandai sebagai asumsi.
 
 ---
 
@@ -320,5 +320,16 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
   - Menambahkan endpoint dan controller Bapenda/warga, audit log untuk penerbitan/pembayaran/perubahan tunggakan, integrasi penandaan overdue pada kemajuan waktu dan penerbitan tagihan tanpa mengubah `SimulatorClock`, serta pembatasan akses menu admin berdasarkan OPD Bapenda.
   - Menambahkan halaman `resources/js/Pages/Admin/Taxes/Index.vue` dan `resources/js/Pages/Citizen/Taxes/Index.vue`, serta menu Pajak Daerah pada `MainLayout.vue`. Data/tagihan sintetis memakai dasar `UU No. 1 Tahun 2022 tentang HKPD`; nominal, jatuh tempo, parameter objek, dan status teknis diberi catatan `is_assumption: true`.
 - **Verifikasi:** Fase Red awal gagal karena `TaxSeeder` belum tersedia; regresi tambahan untuk penerbitan tagihan dengan tanggal simulasi melewati jatuh tempo juga gagal sebelum integrasi lalu lulus setelah perbaikan. `php artisan test tests\Feature\TaxModuleTest.php` -> 7 passed (56 assertions); `php artisan test` -> 97 passed (1256 assertions); `php vendor\bin\pint` -> passed; `npm run build` -> berhasil dengan peringatan chunk JavaScript lebih dari 500 kB; `git diff --check` -> bersih. Pengujian Laravel memakai database testing terisolasi.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Selesai. Langkah berikutnya tetap verifikasi Docker Fase 20 setelah Docker Engine dan Compose tersedia.
+
+### Sesi 2026-12-08 — Fase 24: Modul Satu Data (Data Hub / Statistik)
+- **Tujuan:** Membuat simulasi produsen data OPD dan Walidata Diskominfo, katalog serta nilai dataset tahunan, verifikasi/publikasi, audit trail, UI, dan SLA Time Travel dengan TDD.
+- **Perubahan:**
+  - Menulis `tests/Feature/DataHubModuleTest.php` terlebih dahulu dan membuktikan fase Red karena route dan seeder belum tersedia. Menambahkan modul `app/Modules/DataHub/` dengan model `Dataset`/`DatasetRecord`, actions pengajuan, pencatatan, verifikasi, publikasi, dan penandaan overdue; migrasi tabel dataset/record serta `config/data_hub.php`.
+  - Menambahkan `DatasetSeeder` untuk tiga dataset sintetis dari Dinas Sosial, Dinas Pendidikan dan Kebudayaan, serta Dinas Ketahanan Pangan dan Pertanian; seeder didaftarkan pada `DatabaseSeeder`.
+  - Menambahkan halaman OPD dan Walidata, route untuk pengajuan dataset, input record, verifikasi dan publikasi, filter status, props role Inertia, serta menu “Satu Data (Statistik)” untuk petugas.
+  - Setiap perubahan dataset/record dan transisi status dicatat di `SystemAuditLog`. Integrasi `SimulatorClock` menandai data overdue setelah melewati deadline. Dasar hukum: Perpres No. 39 Tahun 2019; struktur teknis/alur status dan SLA akhir Desember untuk dataset tahunan diberi `is_assumption: true` beserta catatan.
+- **Verifikasi:** Setelah fase Red, `php artisan test tests\Feature\DataHubModuleTest.php` lulus (6 tests, 71 assertions); pemeriksaan akhir `php artisan test` -> 103 passed (1350 assertions), `.\vendor\bin\pint` -> passed, `npm run build` -> berhasil dengan peringatan chunk JavaScript >500 kB, dan `git diff --check` -> bersih. Pengujian Laravel memakai database testing terisolasi.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Selesai. Langkah berikutnya tetap verifikasi Docker Fase 20 setelah Docker Engine dan Compose tersedia.

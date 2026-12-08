@@ -7,6 +7,7 @@ const currentUrl = computed(() => page.url);
 const user = computed(() => page.props.auth?.user ?? null);
 const isPetugas = computed(() => user.value?.is_petugas === true);
 const isBapenda = computed(() => user.value?.is_bapenda === true);
+const isDataHubAdmin = computed(() => user.value?.is_data_hub_admin === true);
 const isVendor = computed(() => user.value?.is_vendor === true);
 const notifications = computed(() => page.props.notifications ?? { unread_count: 0, latest: [] });
 const notificationsOpen = ref(false);
@@ -23,6 +24,11 @@ const navItems = computed(() => {
     ];
 
     if (isPetugas.value) {
+        items.push({
+            label: 'Satu Data (Statistik)',
+            href: isDataHubAdmin.value ? '/admin/datasets' : '/opd/datasets',
+            match: (url) => url.startsWith('/admin/datasets') || url.startsWith('/opd/datasets'),
+        });
         items.push({
             label: 'Proses Izin',
             href: '/admin/applications',

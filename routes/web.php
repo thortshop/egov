@@ -19,6 +19,8 @@ use App\Http\Controllers\SimulatorControlController;
 use App\Http\Controllers\SimulatorDataGeneratorController;
 use App\Http\Controllers\SimulatorTimeTravelController;
 use App\Http\Controllers\VendorProcurementController;
+use App\Modules\DataHub\Http\Controllers\AdminDatasetController;
+use App\Modules\DataHub\Http\Controllers\OpdDatasetController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -81,6 +83,27 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'petugas'])->group(function () {
+    Route::get('/opd/datasets', [OpdDatasetController::class, 'index'])
+        ->name('opd.datasets.index');
+
+    Route::post('/opd/datasets', [OpdDatasetController::class, 'store'])
+        ->name('opd.datasets.store');
+
+    Route::post('/opd/datasets/{dataset}/records', [OpdDatasetController::class, 'storeRecord'])
+        ->whereNumber('dataset')
+        ->name('opd.datasets.records.store');
+
+    Route::get('/admin/datasets', [AdminDatasetController::class, 'index'])
+        ->name('admin.datasets.index');
+
+    Route::post('/admin/datasets/{dataset}/verify', [AdminDatasetController::class, 'verify'])
+        ->whereNumber('dataset')
+        ->name('admin.datasets.verify');
+
+    Route::post('/admin/datasets/{dataset}/publish', [AdminDatasetController::class, 'publish'])
+        ->whereNumber('dataset')
+        ->name('admin.datasets.publish');
+
     Route::get('/admin/simulator', [SimulatorControlController::class, 'index'])
         ->name('admin.simulator.index');
 

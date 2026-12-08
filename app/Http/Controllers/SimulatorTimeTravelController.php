@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Modules\DataHub\Actions\MarkOverdueDatasetRecordsAction;
 use App\Modules\Licensing\Services\SimulatorClock;
 use App\Modules\Tax\Actions\MarkOverdueTaxBillsAction;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ class SimulatorTimeTravelController extends Controller
         Request $request,
         SimulatorClock $clock,
         MarkOverdueTaxBillsAction $markOverdueBills,
+        MarkOverdueDatasetRecordsAction $markOverdueDatasetRecords,
     ): RedirectResponse {
         $validated = $request->validate([
             'days' => ['nullable', 'integer', 'min:0', 'max:365'],
@@ -33,6 +35,7 @@ class SimulatorTimeTravelController extends Controller
         $hours = (int) ($validated['hours'] ?? 0);
         $next = $clock->advance($days, $hours);
         $markOverdueBills->execute($clock);
+        $markOverdueDatasetRecords->execute($clock);
 
         return back()->with('success', "Waktu simulasi dimajukan ke {$next->format('Y-m-d H:i')}.");
     }

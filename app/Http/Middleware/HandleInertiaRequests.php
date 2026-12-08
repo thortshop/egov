@@ -45,6 +45,8 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'position_title' => $user->position?->title,
+                    'organization_id' => $user->position?->organization_id,
+                    'is_data_hub_admin' => $user->position?->organization?->name === config('data_hub.walidata_organization'),
                     'is_petugas' => $user->position_id !== null,
                     'is_bapenda' => $user->position?->organization?->name === config('tax.collecting_organization'),
                     'is_vendor' => $user->vendor !== null,
