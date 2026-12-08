@@ -6,6 +6,7 @@ const page = usePage();
 const currentUrl = computed(() => page.url);
 const user = computed(() => page.props.auth?.user ?? null);
 const isPetugas = computed(() => user.value?.is_petugas === true);
+const isBapenda = computed(() => user.value?.is_bapenda === true);
 const isVendor = computed(() => user.value?.is_vendor === true);
 const notifications = computed(() => page.props.notifications ?? { unread_count: 0, latest: [] });
 const notificationsOpen = ref(false);
@@ -32,6 +33,13 @@ const navItems = computed(() => {
             href: '/admin/procurements',
             match: (url) => url.startsWith('/admin/procurements'),
         });
+        if (isBapenda.value) {
+            items.push({
+                label: 'Pajak Daerah',
+                href: '/admin/taxes',
+                match: (url) => url.startsWith('/admin/taxes'),
+            });
+        }
         items.push({
             label: 'Pusat Kendali',
             href: '/admin/simulator',
@@ -68,6 +76,11 @@ const navItems = computed(() => {
             label: 'Lacak Izin',
             href: '/my-applications',
             match: (url) => url.startsWith('/my-applications'),
+        });
+        items.push({
+            label: 'Pajak Daerah',
+            href: '/citizen/taxes',
+            match: (url) => url.startsWith('/citizen/taxes'),
         });
     }
 

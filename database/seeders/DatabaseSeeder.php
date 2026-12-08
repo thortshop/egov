@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             VendorSeeder::class,
             LicensingSeeder::class,
             ProcurementSeeder::class,
+            TaxSeeder::class,
         ]);
     }
 }

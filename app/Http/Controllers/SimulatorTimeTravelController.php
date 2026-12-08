@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Modules\Licensing\Services\SimulatorClock;
+use App\Modules\Tax\Actions\MarkOverdueTaxBillsAction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -11,8 +12,11 @@ use Illuminate\Http\Request;
  */
 class SimulatorTimeTravelController extends Controller
 {
-    public function update(Request $request, SimulatorClock $clock): RedirectResponse
-    {
+    public function update(
+        Request $request,
+        SimulatorClock $clock,
+        MarkOverdueTaxBillsAction $markOverdueBills,
+    ): RedirectResponse {
         $validated = $request->validate([
             'days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'hours' => ['nullable', 'integer', 'min:0', 'max:8760'],
@@ -28,6 +32,7 @@ class SimulatorTimeTravelController extends Controller
         $days = (int) ($validated['days'] ?? 0);
         $hours = (int) ($validated['hours'] ?? 0);
         $next = $clock->advance($days, $hours);
+        $markOverdueBills->execute($clock);
 
         return back()->with('success', "Waktu simulasi dimajukan ke {$next->format('Y-m-d H:i')}.");
     }

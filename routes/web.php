@@ -4,10 +4,12 @@ use App\Http\Controllers\AdminApplicationController;
 use App\Http\Controllers\AdminAuditLogController;
 use App\Http\Controllers\AdminDocumentController;
 use App\Http\Controllers\AdminProcurementController;
+use App\Http\Controllers\AdminTaxController;
 use App\Http\Controllers\AdminWorkflowController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CitizenApplicationController;
+use App\Http\Controllers\CitizenTaxController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LicensingController;
 use App\Http\Controllers\NotificationController;
@@ -55,6 +57,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/my-applications', [CitizenApplicationController::class, 'index'])
         ->name('my-applications.index');
+
+    Route::get('/citizen/taxes', [CitizenTaxController::class, 'index'])
+        ->name('citizen.taxes.index');
+
+    Route::post('/citizen/taxes/{id}/pay', [CitizenTaxController::class, 'pay'])
+        ->whereNumber('id')
+        ->name('citizen.taxes.pay');
 
     Route::get('/applications/create', [ApplicationController::class, 'create'])
         ->name('applications.create');
@@ -104,6 +113,12 @@ Route::middleware(['auth', 'petugas'])->group(function () {
 
     Route::get('/admin/procurements', [AdminProcurementController::class, 'index'])
         ->name('admin.procurements.index');
+
+    Route::get('/admin/taxes', [AdminTaxController::class, 'index'])
+        ->name('admin.taxes.index');
+
+    Route::post('/admin/taxes/bills', [AdminTaxController::class, 'store'])
+        ->name('admin.taxes.bills.store');
 
     Route::post('/admin/procurements', [AdminProcurementController::class, 'store'])
         ->name('admin.procurements.store');
