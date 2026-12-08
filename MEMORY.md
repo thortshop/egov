@@ -8,7 +8,7 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 
 - **Fase:** Fase 20 — Konfigurasi Docker dan panduan deployment telah dibuat; build image belum diverifikasi karena Docker CLI tidak tersedia.
 - **Kode Aplikasi:** Kerangka **Laravel Framework 13.45.0** terpasang (`.env` menggunakan `DB_CONNECTION=sqlite` dengan `database/database.sqlite`); modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/` beserta UI Inertia + Vue 3, dashboard warga, autentikasi dan RBAC, workflow/SLA, unggah/verifikasi berkas, laporan simulasi, pembatasan tugas dashboard berdasarkan OPD aktif, notifikasi in-app, audit perubahan konfigurasi, dan reset simulasi telah selesai dan teruji.
-- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, konfigurasi Docker multi-stage dan Compose, serta Feature Tests di `tests/Feature/`.
+- **Artefak yang Tersedia:** 6 file SSOT (`.md`), struktur Laravel 13, modul `app/Modules/Organization/`, `app/Modules/Licensing/`, `app/Modules/Population/`, dan `app/Modules/System/`, aset Vite/Vue 3 + Tailwind CSS v4 (`public/build/`), notifikasi Laravel database, audit log sistem, panel kendali simulasi, konfigurasi Docker multi-stage dan Compose, lisensi MIT, workflow GitHub Actions CI, serta Feature Tests di `tests/Feature/`.
 
 ---
 
@@ -289,3 +289,13 @@ Dokumen ini menjadi catatan status terkini antar-sesi agar agen dan pengembang s
 - **Verifikasi:** `php artisan test` -> 81 passed (1098 assertions); `npm run build` -> berhasil (peringatan chunk JavaScript lebih dari 500 kB); `vendor/bin/pint --test` -> passed; parsing YAML dan pemeriksaan statis layanan/volume/port -> passed; `git diff --check` -> bersih. Build image dan validasi Docker Compose tidak dapat dijalankan karena perintah `docker` tidak tersedia pada lingkungan ini.
 - **Referensi/Commit:** Belum ada commit.
 - **Status:** Konfigurasi dan dokumentasi selesai; validasi runtime Docker masih perlu dilakukan setelah Docker tersedia.
+
+### Sesi 2026-12-08 — Lisensi MIT dan Otomasi CI
+- **Tujuan:** Menetapkan lisensi MIT dan menambahkan workflow GitHub Actions untuk build serta pemeriksaan PHP pada `main`.
+- **Perubahan:**
+  - Menambahkan `LICENSE` MIT tahun 2026 atas nama Thortshop dan memperbarui bagian Lisensi di `README.md`.
+  - Menambahkan metadata `"license": "MIT"` di `package.json`; `composer.json` telah mencantumkannya sebelumnya.
+  - Menambahkan `.github/workflows/ci.yml` untuk `push`/`pull_request` ke `main`, dengan PHP 8.3, Node.js 22, instalasi dependensi, build Vite, test Laravel, dan pemeriksaan Pint.
+- **Verifikasi:** `php artisan test` -> 81 passed (1093 assertions); `npm run build` -> berhasil (peringatan chunk JavaScript lebih dari 500 kB); `.\vendor\bin\pint --test` -> passed; `git diff --check` -> bersih. Workflow akan berjalan di GitHub pada push atau pull request berikutnya ke `main`.
+- **Referensi/Commit:** Belum ada commit.
+- **Status:** Lisensi dan konfigurasi CI selesai; hasil eksekusi workflow GitHub menunggu push/pull request ke `main`.

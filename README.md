@@ -143,4 +143,4 @@ EGOV menerapkan pendekatan **Modular Monolith** di atas Laravel. Domain utama di
 
 ## Lisensi
 
-**MIT License / TBD** — status lisensi final masih perlu ditetapkan. Sampai file lisensi resmi diterbitkan, jangan menganggap distribusi repositori ini telah memperoleh lisensi MIT.
+Proyek ini dilisensikan di bawah **MIT License**. Lihat file [LICENSE](LICENSE) untuk teks lisensi lengkap.
