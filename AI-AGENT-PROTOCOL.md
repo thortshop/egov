@@ -43,3 +43,7 @@ Agen **DILARANG KERAS** melakukan hal-hal berikut dalam kondisi apa pun:
 2. **Jangan Simpan Secret di Kode:** Dilarang menaruh API key, password, token, private key, atau kredensial sensitif apa pun di dalam kode sumber, file konfigurasi ter-commit, maupun dokumentasi.
 3. **Jangan Tambah Library Tanpa Izin:** Dilarang memasang package/dependency baru (Composer, NPM, dll.) tanpa persetujuan eksplisit dari pengguna terlebih dahulu.
 4. **Jangan Langgar Invariant SSOT:** Dilarang menggunakan NIK/data penduduk asli, melakukan hardcode daftar OPD/alur bisnis, atau membuat logika bisnis di frontend.
+
+## 9. Fast-Track Mode (Override)
+
+Jika user memberikan kata kunci `MODE OVERRIDE` atau `FAST-TRACK`, atau secara eksplisit meminta eksekusi langsung, Agen tidak perlu mengirim Handshake dan menunggu balasan `Y`/`Lanjut`. Agen langsung mengeksekusi tugas sesuai ruang lingkup, standar kualitas, dan invariant proyek, lalu melaporkan hasilnya.

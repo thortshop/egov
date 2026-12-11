@@ -23,6 +23,8 @@ use App\Modules\Complaint\Http\Controllers\AdminComplaintController;
 use App\Modules\Complaint\Http\Controllers\CitizenComplaintController;
 use App\Modules\DataHub\Http\Controllers\AdminDatasetController;
 use App\Modules\DataHub\Http\Controllers\OpdDatasetController;
+use App\Modules\Marriage\Http\Controllers\AdminMarriageController;
+use App\Modules\Marriage\Http\Controllers\CitizenMarriageController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -70,6 +72,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/citizen/complaints', [CitizenComplaintController::class, 'store'])
         ->name('citizen.complaints.store');
+
+    Route::get('/citizen/marriages', [CitizenMarriageController::class, 'index'])
+        ->name('citizen.marriages.index');
+
+    Route::post('/citizen/marriages', [CitizenMarriageController::class, 'store'])
+        ->name('citizen.marriages.store');
 
     Route::post('/citizen/taxes/{id}/pay', [CitizenTaxController::class, 'pay'])
         ->whereNumber('id')
@@ -154,6 +162,17 @@ Route::middleware(['auth', 'petugas'])->group(function () {
     Route::post('/admin/complaints/{id}/respond', [AdminComplaintController::class, 'respond'])
         ->whereUuid('id')
         ->name('admin.complaints.respond');
+
+    Route::get('/admin/marriages', [AdminMarriageController::class, 'index'])
+        ->name('admin.marriages.index');
+
+    Route::post('/admin/marriages/{id}/verify-docs', [AdminMarriageController::class, 'verifyDocs'])
+        ->whereUuid('id')
+        ->name('admin.marriages.verify-docs');
+
+    Route::post('/admin/marriages/{id}/register-kua', [AdminMarriageController::class, 'registerKua'])
+        ->whereUuid('id')
+        ->name('admin.marriages.register-kua');
 
     Route::post('/admin/taxes/bills', [AdminTaxController::class, 'store'])
         ->name('admin.taxes.bills.store');

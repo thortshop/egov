@@ -30,6 +30,11 @@ const navItems = computed(() => {
             match: (url) => url.startsWith('/admin/complaints'),
         });
         items.push({
+            label: 'Layanan Pernikahan (KUA)',
+            href: '/admin/marriages',
+            match: (url) => url.startsWith('/admin/marriages'),
+        });
+        items.push({
             label: 'Satu Data (Statistik)',
             href: isDataHubAdmin.value ? '/admin/datasets' : '/opd/datasets',
             match: (url) => url.startsWith('/admin/datasets') || url.startsWith('/opd/datasets'),
@@ -97,6 +102,11 @@ const navItems = computed(() => {
             label: 'Pengaduan Masyarakat',
             href: '/citizen/complaints',
             match: (url) => url.startsWith('/citizen/complaints'),
+        });
+        items.push({
+            label: 'Layanan Pernikahan (KUA)',
+            href: '/citizen/marriages',
+            match: (url) => url.startsWith('/citizen/marriages'),
         });
     }
 

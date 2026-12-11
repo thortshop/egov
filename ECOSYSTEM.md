@@ -60,3 +60,17 @@ Seluruh kode, skema database, API, maupun antarmuka wajib memenuhi 7 invarian be
 - **Frontend & Bridge:** Inertia.js + Vue 3
 - **Admin / Backoffice Panel:** Filament
 - **Database:** SQLite (untuk mode demo/pengembangan lokal) dan PostgreSQL (target produksi/server)
+
+## 6. Modul Sistem
+
+Domain aplikasi dipisahkan ke dalam modul berikut di bawah `app/Modules/`:
+
+- **Organization** — OPD dan jabatan.
+- **Licensing** — layanan dan perizinan.
+- **Population** — data warga sintetis.
+- **System** — audit log dan kendali sistem.
+- **Procurement** — pengadaan barang dan jasa.
+- **Tax** — pajak dan pendapatan daerah.
+- **DataHub** — Satu Data dan statistik.
+- **Complaint** — pengaduan masyarakat.
+- **Marriage (KUA)** — simulasi pendaftaran pernikahan, verifikasi berkas N1-N4, koordinasi Pemda-KUA, dan penjadwalan akad. Alur ini merupakan asumsi pembelajaran, bukan representasi layanan resmi.
